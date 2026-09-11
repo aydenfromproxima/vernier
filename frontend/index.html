@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vernier - AI Measurement</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vernier</h1>
+            <p>AI Smart Site Measurement System</p>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <h2>Upload an Image</h2>
+                <p>Place a credit card next to the object you want to measure.</p>
+                
+                <div class="upload-box" id="uploadBox">
+                    <input type="file" id="imageInput" accept="image/*">
+                    <label for="imageInput">📸 Click or drag to upload</label>
+                </div>
+
+                <div class="mode-selector">
+                    <label>
+                        <input type="radio" name="mode" value="reference" checked>
+                        Reference Mode (Stable)
+                    </label>
+                    <label>
+                        <input type="radio" name="mode" value="imu">
+                        IMU Beta (Experimental)
+                    </label>
+                </div>
+
+                <button id="measureBtn" disabled>Measure</button>
+            </section>
+
+            <section class="result-section" id="resultSection" style="display:none;">
+                <h2>📊 Measurement Results</h2>
+                <div id="resultContent"></div>
+            </section>
+
+            <section class="preview-section">
+                <h2>Preview</h2>
+                <div id="previewContainer"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>B.Tech CSE AI ML 2nd Year Project</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
