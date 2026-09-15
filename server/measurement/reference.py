@@ -1,17 +1,13 @@
 import cv2
 import numpy as np
 
+
 class ReferenceMeasurement:
     def __init__(self, reference_width_cm: float = 8.56):
-        """
-        Measure object size using a reference object (e.g., credit card).
-        Default reference_width_cm = 8.56 cm (standard credit card width).
-        """
         self.reference_width_cm = reference_width_cm
         self.pixels_per_metric = None
 
     def find_contours(self, image):
-        """Find all contours in the image using Canny edge detection."""
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         blurred = cv2.GaussianBlur(gray, (5, 5), 0)
         edged = cv2.Canny(blurred, 50, 100)
@@ -20,24 +16,37 @@ class ReferenceMeasurement:
 
     def get_reference_object(self, contours):
         """
-        Identify the reference object (assumes it's the largest quadrilateral).
-        In production, you can improve this with color/shape detection.
+        Identify the reference object (credit card) by aspect ratio.
+        Credit card aspect ratio: 85.6 / 53.98 ≈ 1.586
         """
+        target_ratio = self.reference_width_cm / 5.398
+        best_contour = None
+        best_diff = float('inf')
+
+        print(f"\n--- DEBUG: Looking for reference with ratio ≈ {target_ratio:.3f} ---")
         for contour in contours:
             area = cv2.contourArea(contour)
-            if area < 1000:  # Filter out tiny noise
+            if area < 500:
                 continue
-            peri = cv2.arcLength(contour, True)
-            approx = cv2.approxPolyDP(contour, 0.02 * peri, True)
-            if len(approx) == 4:  # Quadrilateral = likely the credit card
-                return contour
-        return None
+            x, y, w, h = cv2.boundingRect(contour)
+            if w == 0 or h == 0:
+                continue
+            ratio = max(w, h) / min(w, h)
+            diff = abs(ratio - target_ratio)
+            print(f"  contour → w={w}, h={h}, ratio={ratio:.3f}, diff={diff:.3f}, area={area:.0f}")
+
+            if diff < 0.2 and diff < best_diff:
+                best_diff = diff
+                best_contour = contour
+
+        if best_contour is None:
+            print("  ❌ No contour matched the credit-card ratio.")
+        else:
+            x, y, w, h = cv2.boundingRect(best_contour)
+            print(f"  ✅ Selected reference: w={w}, h={h}, diff={best_diff:.3f}")
+        return best_contour
 
     def measure(self, image_path: str):
-        """
-        Main measurement function.
-        Returns: dict with width_cm, height_cm, confidence, mode
-        """
         image = cv2.imread(image_path)
         if image is None:
             return {"error": "Cannot read image", "mode": "reference"}
@@ -46,31 +55,26 @@ class ReferenceMeasurement:
         ref_contour = self.get_reference_object(contours)
 
         if ref_contour is None:
-            return {"error": "No reference object (credit card) detected. Place a card in the frame.", "mode": "reference"}
+            return {"error": "No reference object detected.", "mode": "reference"}
 
-        # Get bounding box of reference object
         x, y, w, h = cv2.boundingRect(ref_contour)
-        ref_pixel_width = max(w, h)  # Use the longer side
-        
-        # Calculate pixels-per-metric ratio
+        ref_pixel_width = max(w, h)
         self.pixels_per_metric = ref_pixel_width / self.reference_width_cm
 
-        # Find the largest non-reference contour (this is your target object)
+        # Find the largest non-reference contour (the target object)
         best_contour = None
         best_area = 0
-        
         for contour in contours:
             if np.array_equal(contour, ref_contour):
                 continue
             area = cv2.contourArea(contour)
-            if area > best_area and area > 1000:
+            if area > best_area and area > 500:
                 best_area = area
                 best_contour = contour
 
         if best_contour is None:
-            return {"error": "No target object found in the image", "mode": "reference"}
+            return {"error": "No target object found", "mode": "reference"}
 
-        # Measure the target object
         x, y, w, h = cv2.boundingRect(best_contour)
         object_width_cm = w / self.pixels_per_metric
         object_height_cm = h / self.pixels_per_metric
