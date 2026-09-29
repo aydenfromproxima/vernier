@@ -20,38 +20,79 @@ def home():
         "modes": ["reference", "imu_beta"]
     })
 
+# @app.route('/measure', methods=['POST'])
+# def measure():
+#     """
+#     Endpoint for measurement.
+#     Expected: multipart/form-data with 'image' file.
+#     Optional: 'mode' parameter ('reference' or 'imu')
+#     """
+#     if 'image' not in request.files:
+#         return jsonify({"error": "No image file provided"}), 400
+
+#     file = request.files['image']
+#     mode = request.form.get('mode', 'reference')
+
+#     # Save the uploaded image temporarily
+#     image_path = os.path.join('uploads', file.filename)
+#     file.save(image_path)
+
+#     if mode == 'reference':
+#         measurer = ReferenceMeasurement()
+#         result = measurer.measure(image_path)
+#     elif mode == 'imu':
+#         measurer = IMUMeasurement()
+#         # For now, IMU mode returns a placeholder
+#         result = measurer.measure(image_path)
+#         # In Phase 2-3, you'll pass imu_data from the request
+#     else:
+#         result = {"error": f"Unknown mode: {mode}"}
+
+#     # Clean up the uploaded file
+#     try:
+#         os.remove(image_path)
+#     except:
+#         pass
+
+#     return jsonify(result)
+
 @app.route('/measure', methods=['POST'])
 def measure():
-    """
-    Endpoint for measurement.
-    Expected: multipart/form-data with 'image' file.
-    Optional: 'mode' parameter ('reference' or 'imu')
-    """
     if 'image' not in request.files:
         return jsonify({"error": "No image file provided"}), 400
 
     file = request.files['image']
     mode = request.form.get('mode', 'reference')
 
-    # Save the uploaded image temporarily
+    # Optional inputs from the frontend
+    ref_width = request.form.get('reference_width_cm', None)
+    object_desc = request.form.get('object_description', '')
+
     image_path = os.path.join('uploads', file.filename)
     file.save(image_path)
 
     if mode == 'reference':
-        measurer = ReferenceMeasurement()
+        # Use custom reference width if provided, else default (credit card)
+        kwargs = {}
+        if ref_width:
+            try:
+                kwargs['reference_width_cm'] = float(ref_width)
+            except ValueError:
+                pass
+        measurer = ReferenceMeasurement(**kwargs)
         result = measurer.measure(image_path)
     elif mode == 'imu':
-        measurer = IMUMeasurement()
-        # For now, IMU mode returns a placeholder
-        result = measurer.measure(image_path)
-        # In Phase 2-3, you'll pass imu_data from the request
+        result = IMUMeasurement().measure(image_path)
     else:
         result = {"error": f"Unknown mode: {mode}"}
 
-    # Clean up the uploaded file
+    # Attach description to response if provided
+    if object_desc:
+        result['description'] = object_desc
+
     try:
         os.remove(image_path)
-    except:
+    except Exception:
         pass
 
     return jsonify(result)
