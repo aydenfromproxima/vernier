@@ -1,0 +1,1702 @@
+[
+  {
+    "filename": "synth_0000.jpg",
+    "expected_width_cm": 7.24,
+    "expected_height_cm": 5.73,
+    "card_position": [
+      124,
+      578,
+      85,
+      53
+    ],
+    "object_position": [
+      452,
+      52,
+      72,
+      57
+    ]
+  },
+  {
+    "filename": "synth_0001.jpg",
+    "expected_width_cm": 39.36,
+    "expected_height_cm": 29.7,
+    "card_position": [
+      179,
+      240,
+      85,
+      53
+    ],
+    "object_position": [
+      364,
+      72,
+      393,
+      297
+    ]
+  },
+  {
+    "filename": "synth_0002.jpg",
+    "expected_width_cm": 21.23,
+    "expected_height_cm": 15.69,
+    "card_position": [
+      162,
+      66,
+      85,
+      53
+    ],
+    "object_position": [
+      697,
+      253,
+      212,
+      156
+    ]
+  },
+  {
+    "filename": "synth_0003.jpg",
+    "expected_width_cm": 7.81,
+    "expected_height_cm": 5.94,
+    "card_position": [
+      521,
+      187,
+      85,
+      53
+    ],
+    "object_position": [
+      966,
+      408,
+      78,
+      59
+    ]
+  },
+  {
+    "filename": "synth_0004.jpg",
+    "expected_width_cm": 28.61,
+    "expected_height_cm": 20.73,
+    "card_position": [
+      312,
+      291,
+      85,
+      53
+    ],
+    "object_position": [
+      782,
+      594,
+      286,
+      207
+    ]
+  },
+  {
+    "filename": "synth_0005.jpg",
+    "expected_width_cm": 29.17,
+    "expected_height_cm": 24.19,
+    "card_position": [
+      630,
+      85,
+      85,
+      53
+    ],
+    "object_position": [
+      414,
+      410,
+      291,
+      241
+    ]
+  },
+  {
+    "filename": "synth_0006.jpg",
+    "expected_width_cm": 7.67,
+    "expected_height_cm": 5.59,
+    "card_position": [
+      800,
+      202,
+      85,
+      53
+    ],
+    "object_position": [
+      539,
+      128,
+      76,
+      55
+    ]
+  },
+  {
+    "filename": "synth_0007.jpg",
+    "expected_width_cm": 26.89,
+    "expected_height_cm": 19.19,
+    "card_position": [
+      195,
+      517,
+      85,
+      53
+    ],
+    "object_position": [
+      855,
+      90,
+      268,
+      191
+    ]
+  },
+  {
+    "filename": "synth_0008.jpg",
+    "expected_width_cm": 15.64,
+    "expected_height_cm": 9.8,
+    "card_position": [
+      712,
+      41,
+      85,
+      53
+    ],
+    "object_position": [
+      1154,
+      255,
+      156,
+      98
+    ]
+  },
+  {
+    "filename": "synth_0009.jpg",
+    "expected_width_cm": 37.06,
+    "expected_height_cm": 32.61,
+    "card_position": [
+      902,
+      382,
+      85,
+      53
+    ],
+    "object_position": [
+      453,
+      440,
+      370,
+      326
+    ]
+  },
+  {
+    "filename": "synth_0010.jpg",
+    "expected_width_cm": 7.3,
+    "expected_height_cm": 6.27,
+    "card_position": [
+      163,
+      452,
+      85,
+      53
+    ],
+    "object_position": [
+      207,
+      305,
+      73,
+      62
+    ]
+  },
+  {
+    "filename": "synth_0011.jpg",
+    "expected_width_cm": 36.78,
+    "expected_height_cm": 30.91,
+    "card_position": [
+      1014,
+      512,
+      85,
+      53
+    ],
+    "object_position": [
+      238,
+      225,
+      367,
+      309
+    ]
+  },
+  {
+    "filename": "synth_0012.jpg",
+    "expected_width_cm": 21.71,
+    "expected_height_cm": 15.86,
+    "card_position": [
+      1000,
+      768,
+      85,
+      53
+    ],
+    "object_position": [
+      822,
+      589,
+      217,
+      158
+    ]
+  },
+  {
+    "filename": "synth_0013.jpg",
+    "expected_width_cm": 5.08,
+    "expected_height_cm": 3.0,
+    "card_position": [
+      160,
+      629,
+      85,
+      53
+    ],
+    "object_position": [
+      159,
+      711,
+      50,
+      30
+    ]
+  },
+  {
+    "filename": "synth_0014.jpg",
+    "expected_width_cm": 15.24,
+    "expected_height_cm": 9.08,
+    "card_position": [
+      617,
+      598,
+      85,
+      53
+    ],
+    "object_position": [
+      555,
+      343,
+      152,
+      90
+    ]
+  },
+  {
+    "filename": "synth_0015.jpg",
+    "expected_width_cm": 37.71,
+    "expected_height_cm": 28.59,
+    "card_position": [
+      917,
+      576,
+      85,
+      53
+    ],
+    "object_position": [
+      740,
+      174,
+      377,
+      285
+    ]
+  },
+  {
+    "filename": "synth_0016.jpg",
+    "expected_width_cm": 5.17,
+    "expected_height_cm": 3.03,
+    "card_position": [
+      1153,
+      179,
+      85,
+      53
+    ],
+    "object_position": [
+      577,
+      308,
+      51,
+      30
+    ]
+  },
+  {
+    "filename": "synth_0017.jpg",
+    "expected_width_cm": 4.5,
+    "expected_height_cm": 3.16,
+    "card_position": [
+      1168,
+      29,
+      85,
+      53
+    ],
+    "object_position": [
+      249,
+      97,
+      45,
+      31
+    ]
+  },
+  {
+    "filename": "synth_0018.jpg",
+    "expected_width_cm": 26.99,
+    "expected_height_cm": 19.07,
+    "card_position": [
+      818,
+      593,
+      85,
+      53
+    ],
+    "object_position": [
+      436,
+      655,
+      269,
+      190
+    ]
+  },
+  {
+    "filename": "synth_0019.jpg",
+    "expected_width_cm": 14.3,
+    "expected_height_cm": 10.57,
+    "card_position": [
+      856,
+      491,
+      85,
+      53
+    ],
+    "object_position": [
+      378,
+      332,
+      143,
+      105
+    ]
+  },
+  {
+    "filename": "synth_0020.jpg",
+    "expected_width_cm": 31.08,
+    "expected_height_cm": 23.51,
+    "card_position": [
+      563,
+      59,
+      85,
+      53
+    ],
+    "object_position": [
+      131,
+      325,
+      310,
+      235
+    ]
+  },
+  {
+    "filename": "synth_0021.jpg",
+    "expected_width_cm": 7.82,
+    "expected_height_cm": 6.09,
+    "card_position": [
+      466,
+      21,
+      85,
+      53
+    ],
+    "object_position": [
+      552,
+      571,
+      78,
+      60
+    ]
+  },
+  {
+    "filename": "synth_0022.jpg",
+    "expected_width_cm": 14.59,
+    "expected_height_cm": 9.14,
+    "card_position": [
+      662,
+      699,
+      85,
+      53
+    ],
+    "object_position": [
+      275,
+      757,
+      145,
+      91
+    ]
+  },
+  {
+    "filename": "synth_0023.jpg",
+    "expected_width_cm": 24.51,
+    "expected_height_cm": 17.26,
+    "card_position": [
+      873,
+      20,
+      85,
+      53
+    ],
+    "object_position": [
+      331,
+      313,
+      245,
+      172
+    ]
+  },
+  {
+    "filename": "synth_0024.jpg",
+    "expected_width_cm": 34.6,
+    "expected_height_cm": 23.57,
+    "card_position": [
+      193,
+      310,
+      85,
+      53
+    ],
+    "object_position": [
+      547,
+      363,
+      346,
+      235
+    ]
+  },
+  {
+    "filename": "synth_0025.jpg",
+    "expected_width_cm": 15.66,
+    "expected_height_cm": 9.77,
+    "card_position": [
+      468,
+      200,
+      85,
+      53
+    ],
+    "object_position": [
+      843,
+      550,
+      156,
+      97
+    ]
+  },
+  {
+    "filename": "synth_0026.jpg",
+    "expected_width_cm": 36.17,
+    "expected_height_cm": 27.44,
+    "card_position": [
+      941,
+      285,
+      85,
+      53
+    ],
+    "object_position": [
+      804,
+      553,
+      361,
+      274
+    ]
+  },
+  {
+    "filename": "synth_0027.jpg",
+    "expected_width_cm": 14.32,
+    "expected_height_cm": 9.64,
+    "card_position": [
+      332,
+      239,
+      85,
+      53
+    ],
+    "object_position": [
+      151,
+      444,
+      143,
+      96
+    ]
+  },
+  {
+    "filename": "synth_0028.jpg",
+    "expected_width_cm": 21.01,
+    "expected_height_cm": 16.06,
+    "card_position": [
+      471,
+      519,
+      85,
+      53
+    ],
+    "object_position": [
+      244,
+      299,
+      210,
+      160
+    ]
+  },
+  {
+    "filename": "synth_0029.jpg",
+    "expected_width_cm": 31.35,
+    "expected_height_cm": 23.5,
+    "card_position": [
+      698,
+      47,
+      85,
+      53
+    ],
+    "object_position": [
+      105,
+      678,
+      313,
+      235
+    ]
+  },
+  {
+    "filename": "synth_0030.jpg",
+    "expected_width_cm": 14.86,
+    "expected_height_cm": 9.68,
+    "card_position": [
+      736,
+      249,
+      85,
+      53
+    ],
+    "object_position": [
+      685,
+      90,
+      148,
+      96
+    ]
+  },
+  {
+    "filename": "synth_0031.jpg",
+    "expected_width_cm": 14.1,
+    "expected_height_cm": 9.04,
+    "card_position": [
+      243,
+      496,
+      85,
+      53
+    ],
+    "object_position": [
+      736,
+      282,
+      141,
+      90
+    ]
+  },
+  {
+    "filename": "synth_0032.jpg",
+    "expected_width_cm": 13.12,
+    "expected_height_cm": 6.45,
+    "card_position": [
+      713,
+      404,
+      85,
+      53
+    ],
+    "object_position": [
+      426,
+      752,
+      131,
+      64
+    ]
+  },
+  {
+    "filename": "synth_0033.jpg",
+    "expected_width_cm": 8.32,
+    "expected_height_cm": 5.76,
+    "card_position": [
+      104,
+      375,
+      85,
+      53
+    ],
+    "object_position": [
+      1111,
+      458,
+      83,
+      57
+    ]
+  },
+  {
+    "filename": "synth_0034.jpg",
+    "expected_width_cm": 43.72,
+    "expected_height_cm": 28.62,
+    "card_position": [
+      591,
+      481,
+      85,
+      53
+    ],
+    "object_position": [
+      364,
+      49,
+      437,
+      286
+    ]
+  },
+  {
+    "filename": "synth_0035.jpg",
+    "expected_width_cm": 19.36,
+    "expected_height_cm": 16.14,
+    "card_position": [
+      40,
+      549,
+      85,
+      53
+    ],
+    "object_position": [
+      411,
+      107,
+      193,
+      161
+    ]
+  },
+  {
+    "filename": "synth_0036.jpg",
+    "expected_width_cm": 36.02,
+    "expected_height_cm": 24.95,
+    "card_position": [
+      504,
+      586,
+      85,
+      53
+    ],
+    "object_position": [
+      563,
+      196,
+      360,
+      249
+    ]
+  },
+  {
+    "filename": "synth_0037.jpg",
+    "expected_width_cm": 19.23,
+    "expected_height_cm": 14.19,
+    "card_position": [
+      586,
+      623,
+      85,
+      53
+    ],
+    "object_position": [
+      1094,
+      631,
+      192,
+      141
+    ]
+  },
+  {
+    "filename": "synth_0038.jpg",
+    "expected_width_cm": 38.34,
+    "expected_height_cm": 32.66,
+    "card_position": [
+      981,
+      510,
+      85,
+      53
+    ],
+    "object_position": [
+      471,
+      368,
+      383,
+      326
+    ]
+  },
+  {
+    "filename": "synth_0039.jpg",
+    "expected_width_cm": 18.34,
+    "expected_height_cm": 14.24,
+    "card_position": [
+      482,
+      814,
+      85,
+      53
+    ],
+    "object_position": [
+      799,
+      481,
+      183,
+      142
+    ]
+  },
+  {
+    "filename": "synth_0040.jpg",
+    "expected_width_cm": 5.11,
+    "expected_height_cm": 3.14,
+    "card_position": [
+      452,
+      290,
+      85,
+      53
+    ],
+    "object_position": [
+      186,
+      180,
+      51,
+      31
+    ]
+  },
+  {
+    "filename": "synth_0041.jpg",
+    "expected_width_cm": 33.54,
+    "expected_height_cm": 23.66,
+    "card_position": [
+      949,
+      92,
+      85,
+      53
+    ],
+    "object_position": [
+      723,
+      259,
+      335,
+      236
+    ]
+  },
+  {
+    "filename": "synth_0042.jpg",
+    "expected_width_cm": 14.78,
+    "expected_height_cm": 10.09,
+    "card_position": [
+      611,
+      469,
+      85,
+      53
+    ],
+    "object_position": [
+      274,
+      499,
+      147,
+      100
+    ]
+  },
+  {
+    "filename": "synth_0043.jpg",
+    "expected_width_cm": 40.32,
+    "expected_height_cm": 29.63,
+    "card_position": [
+      62,
+      295,
+      85,
+      53
+    ],
+    "object_position": [
+      610,
+      40,
+      403,
+      296
+    ]
+  },
+  {
+    "filename": "synth_0044.jpg",
+    "expected_width_cm": 13.19,
+    "expected_height_cm": 6.91,
+    "card_position": [
+      695,
+      441,
+      85,
+      53
+    ],
+    "object_position": [
+      1034,
+      315,
+      131,
+      69
+    ]
+  },
+  {
+    "filename": "synth_0045.jpg",
+    "expected_width_cm": 4.95,
+    "expected_height_cm": 2.89,
+    "card_position": [
+      404,
+      550,
+      85,
+      53
+    ],
+    "object_position": [
+      760,
+      657,
+      49,
+      28
+    ]
+  },
+  {
+    "filename": "synth_0046.jpg",
+    "expected_width_cm": 14.3,
+    "expected_height_cm": 9.26,
+    "card_position": [
+      516,
+      144,
+      85,
+      53
+    ],
+    "object_position": [
+      49,
+      665,
+      143,
+      92
+    ]
+  },
+  {
+    "filename": "synth_0047.jpg",
+    "expected_width_cm": 5.05,
+    "expected_height_cm": 2.76,
+    "card_position": [
+      541,
+      742,
+      85,
+      53
+    ],
+    "object_position": [
+      299,
+      445,
+      50,
+      27
+    ]
+  },
+  {
+    "filename": "synth_0048.jpg",
+    "expected_width_cm": 27.17,
+    "expected_height_cm": 18.03,
+    "card_position": [
+      325,
+      621,
+      85,
+      53
+    ],
+    "object_position": [
+      613,
+      521,
+      271,
+      180
+    ]
+  },
+  {
+    "filename": "synth_0049.jpg",
+    "expected_width_cm": 25.26,
+    "expected_height_cm": 18.16,
+    "card_position": [
+      498,
+      440,
+      85,
+      53
+    ],
+    "object_position": [
+      64,
+      345,
+      252,
+      181
+    ]
+  },
+  {
+    "filename": "synth_0050.jpg",
+    "expected_width_cm": 32.93,
+    "expected_height_cm": 23.29,
+    "card_position": [
+      921,
+      122,
+      85,
+      53
+    ],
+    "object_position": [
+      558,
+      486,
+      329,
+      232
+    ]
+  },
+  {
+    "filename": "synth_0051.jpg",
+    "expected_width_cm": 10.98,
+    "expected_height_cm": 7.39,
+    "card_position": [
+      729,
+      427,
+      85,
+      53
+    ],
+    "object_position": [
+      685,
+      102,
+      109,
+      73
+    ]
+  },
+  {
+    "filename": "synth_0052.jpg",
+    "expected_width_cm": 32.72,
+    "expected_height_cm": 22.56,
+    "card_position": [
+      93,
+      652,
+      85,
+      53
+    ],
+    "object_position": [
+      90,
+      260,
+      327,
+      225
+    ]
+  },
+  {
+    "filename": "synth_0053.jpg",
+    "expected_width_cm": 7.89,
+    "expected_height_cm": 5.52,
+    "card_position": [
+      620,
+      387,
+      85,
+      53
+    ],
+    "object_position": [
+      787,
+      461,
+      78,
+      55
+    ]
+  },
+  {
+    "filename": "synth_0054.jpg",
+    "expected_width_cm": 11.21,
+    "expected_height_cm": 6.41,
+    "card_position": [
+      542,
+      702,
+      85,
+      53
+    ],
+    "object_position": [
+      39,
+      496,
+      112,
+      64
+    ]
+  },
+  {
+    "filename": "synth_0055.jpg",
+    "expected_width_cm": 32.25,
+    "expected_height_cm": 24.41,
+    "card_position": [
+      120,
+      640,
+      85,
+      53
+    ],
+    "object_position": [
+      783,
+      528,
+      322,
+      244
+    ]
+  },
+  {
+    "filename": "synth_0056.jpg",
+    "expected_width_cm": 15.32,
+    "expected_height_cm": 9.7,
+    "card_position": [
+      533,
+      714,
+      85,
+      53
+    ],
+    "object_position": [
+      300,
+      663,
+      153,
+      97
+    ]
+  },
+  {
+    "filename": "synth_0057.jpg",
+    "expected_width_cm": 31.73,
+    "expected_height_cm": 24.32,
+    "card_position": [
+      917,
+      394,
+      85,
+      53
+    ],
+    "object_position": [
+      563,
+      276,
+      317,
+      243
+    ]
+  },
+  {
+    "filename": "synth_0058.jpg",
+    "expected_width_cm": 32.8,
+    "expected_height_cm": 23.34,
+    "card_position": [
+      556,
+      618,
+      85,
+      53
+    ],
+    "object_position": [
+      673,
+      210,
+      328,
+      233
+    ]
+  },
+  {
+    "filename": "synth_0059.jpg",
+    "expected_width_cm": 38.62,
+    "expected_height_cm": 30.66,
+    "card_position": [
+      970,
+      329,
+      85,
+      53
+    ],
+    "object_position": [
+      139,
+      91,
+      386,
+      306
+    ]
+  },
+  {
+    "filename": "synth_0060.jpg",
+    "expected_width_cm": 7.58,
+    "expected_height_cm": 6.05,
+    "card_position": [
+      1022,
+      650,
+      85,
+      53
+    ],
+    "object_position": [
+      855,
+      306,
+      75,
+      60
+    ]
+  },
+  {
+    "filename": "synth_0061.jpg",
+    "expected_width_cm": 23.0,
+    "expected_height_cm": 18.67,
+    "card_position": [
+      270,
+      485,
+      85,
+      53
+    ],
+    "object_position": [
+      113,
+      237,
+      230,
+      186
+    ]
+  },
+  {
+    "filename": "synth_0062.jpg",
+    "expected_width_cm": 15.94,
+    "expected_height_cm": 9.47,
+    "card_position": [
+      25,
+      303,
+      85,
+      53
+    ],
+    "object_position": [
+      316,
+      153,
+      159,
+      94
+    ]
+  },
+  {
+    "filename": "synth_0063.jpg",
+    "expected_width_cm": 18.21,
+    "expected_height_cm": 15.73,
+    "card_position": [
+      150,
+      507,
+      85,
+      53
+    ],
+    "object_position": [
+      938,
+      390,
+      182,
+      157
+    ]
+  },
+  {
+    "filename": "synth_0064.jpg",
+    "expected_width_cm": 5.23,
+    "expected_height_cm": 3.25,
+    "card_position": [
+      241,
+      522,
+      85,
+      53
+    ],
+    "object_position": [
+      928,
+      95,
+      52,
+      32
+    ]
+  },
+  {
+    "filename": "synth_0065.jpg",
+    "expected_width_cm": 38.36,
+    "expected_height_cm": 30.03,
+    "card_position": [
+      254,
+      584,
+      85,
+      53
+    ],
+    "object_position": [
+      758,
+      130,
+      383,
+      300
+    ]
+  },
+  {
+    "filename": "synth_0066.jpg",
+    "expected_width_cm": 29.5,
+    "expected_height_cm": 20.22,
+    "card_position": [
+      542,
+      403,
+      85,
+      53
+    ],
+    "object_position": [
+      176,
+      505,
+      295,
+      202
+    ]
+  },
+  {
+    "filename": "synth_0067.jpg",
+    "expected_width_cm": 26.56,
+    "expected_height_cm": 18.2,
+    "card_position": [
+      695,
+      706,
+      85,
+      53
+    ],
+    "object_position": [
+      145,
+      440,
+      265,
+      182
+    ]
+  },
+  {
+    "filename": "synth_0068.jpg",
+    "expected_width_cm": 5.47,
+    "expected_height_cm": 3.06,
+    "card_position": [
+      1059,
+      237,
+      85,
+      53
+    ],
+    "object_position": [
+      336,
+      692,
+      54,
+      30
+    ]
+  },
+  {
+    "filename": "synth_0069.jpg",
+    "expected_width_cm": 8.42,
+    "expected_height_cm": 6.09,
+    "card_position": [
+      73,
+      643,
+      85,
+      53
+    ],
+    "object_position": [
+      567,
+      49,
+      84,
+      60
+    ]
+  },
+  {
+    "filename": "synth_0070.jpg",
+    "expected_width_cm": 12.89,
+    "expected_height_cm": 7.09,
+    "card_position": [
+      460,
+      405,
+      85,
+      53
+    ],
+    "object_position": [
+      879,
+      484,
+      128,
+      70
+    ]
+  },
+  {
+    "filename": "synth_0071.jpg",
+    "expected_width_cm": 8.61,
+    "expected_height_cm": 5.59,
+    "card_position": [
+      187,
+      298,
+      85,
+      53
+    ],
+    "object_position": [
+      927,
+      454,
+      86,
+      55
+    ]
+  },
+  {
+    "filename": "synth_0072.jpg",
+    "expected_width_cm": 32.91,
+    "expected_height_cm": 20.04,
+    "card_position": [
+      355,
+      142,
+      85,
+      53
+    ],
+    "object_position": [
+      27,
+      529,
+      329,
+      200
+    ]
+  },
+  {
+    "filename": "synth_0073.jpg",
+    "expected_width_cm": 15.0,
+    "expected_height_cm": 10.67,
+    "card_position": [
+      899,
+      607,
+      85,
+      53
+    ],
+    "object_position": [
+      434,
+      447,
+      150,
+      106
+    ]
+  },
+  {
+    "filename": "synth_0074.jpg",
+    "expected_width_cm": 30.14,
+    "expected_height_cm": 21.54,
+    "card_position": [
+      253,
+      563,
+      85,
+      53
+    ],
+    "object_position": [
+      542,
+      218,
+      301,
+      215
+    ]
+  },
+  {
+    "filename": "synth_0075.jpg",
+    "expected_width_cm": 11.37,
+    "expected_height_cm": 6.51,
+    "card_position": [
+      176,
+      691,
+      85,
+      53
+    ],
+    "object_position": [
+      97,
+      201,
+      113,
+      65
+    ]
+  },
+  {
+    "filename": "synth_0076.jpg",
+    "expected_width_cm": 36.27,
+    "expected_height_cm": 26.91,
+    "card_position": [
+      667,
+      174,
+      85,
+      53
+    ],
+    "object_position": [
+      500,
+      472,
+      362,
+      269
+    ]
+  },
+  {
+    "filename": "synth_0077.jpg",
+    "expected_width_cm": 25.04,
+    "expected_height_cm": 17.32,
+    "card_position": [
+      204,
+      628,
+      85,
+      53
+    ],
+    "object_position": [
+      539,
+      216,
+      250,
+      173
+    ]
+  },
+  {
+    "filename": "synth_0078.jpg",
+    "expected_width_cm": 4.95,
+    "expected_height_cm": 3.19,
+    "card_position": [
+      723,
+      106,
+      85,
+      53
+    ],
+    "object_position": [
+      1053,
+      681,
+      49,
+      31
+    ]
+  },
+  {
+    "filename": "synth_0079.jpg",
+    "expected_width_cm": 40.18,
+    "expected_height_cm": 27.95,
+    "card_position": [
+      213,
+      591,
+      85,
+      53
+    ],
+    "object_position": [
+      714,
+      415,
+      401,
+      279
+    ]
+  },
+  {
+    "filename": "synth_0080.jpg",
+    "expected_width_cm": 11.6,
+    "expected_height_cm": 7.12,
+    "card_position": [
+      678,
+      356,
+      85,
+      53
+    ],
+    "object_position": [
+      852,
+      150,
+      116,
+      71
+    ]
+  },
+  {
+    "filename": "synth_0081.jpg",
+    "expected_width_cm": 36.75,
+    "expected_height_cm": 31.02,
+    "card_position": [
+      458,
+      369,
+      85,
+      53
+    ],
+    "object_position": [
+      804,
+      517,
+      367,
+      310
+    ]
+  },
+  {
+    "filename": "synth_0082.jpg",
+    "expected_width_cm": 8.01,
+    "expected_height_cm": 6.05,
+    "card_position": [
+      335,
+      186,
+      85,
+      53
+    ],
+    "object_position": [
+      390,
+      871,
+      80,
+      60
+    ]
+  },
+  {
+    "filename": "synth_0083.jpg",
+    "expected_width_cm": 31.81,
+    "expected_height_cm": 24.32,
+    "card_position": [
+      980,
+      218,
+      85,
+      53
+    ],
+    "object_position": [
+      396,
+      471,
+      318,
+      243
+    ]
+  },
+  {
+    "filename": "synth_0084.jpg",
+    "expected_width_cm": 32.8,
+    "expected_height_cm": 23.39,
+    "card_position": [
+      275,
+      311,
+      85,
+      53
+    ],
+    "object_position": [
+      105,
+      410,
+      328,
+      233
+    ]
+  },
+  {
+    "filename": "synth_0085.jpg",
+    "expected_width_cm": 14.66,
+    "expected_height_cm": 9.16,
+    "card_position": [
+      959,
+      503,
+      85,
+      53
+    ],
+    "object_position": [
+      732,
+      162,
+      146,
+      91
+    ]
+  },
+  {
+    "filename": "synth_0086.jpg",
+    "expected_width_cm": 7.23,
+    "expected_height_cm": 5.66,
+    "card_position": [
+      643,
+      560,
+      85,
+      53
+    ],
+    "object_position": [
+      453,
+      133,
+      72,
+      56
+    ]
+  },
+  {
+    "filename": "synth_0087.jpg",
+    "expected_width_cm": 40.6,
+    "expected_height_cm": 31.31,
+    "card_position": [
+      873,
+      211,
+      85,
+      53
+    ],
+    "object_position": [
+      556,
+      389,
+      406,
+      313
+    ]
+  },
+  {
+    "filename": "synth_0088.jpg",
+    "expected_width_cm": 40.43,
+    "expected_height_cm": 29.34,
+    "card_position": [
+      812,
+      402,
+      85,
+      53
+    ],
+    "object_position": [
+      279,
+      402,
+      404,
+      293
+    ]
+  },
+  {
+    "filename": "synth_0089.jpg",
+    "expected_width_cm": 8.43,
+    "expected_height_cm": 6.28,
+    "card_position": [
+      378,
+      495,
+      85,
+      53
+    ],
+    "object_position": [
+      1000,
+      666,
+      84,
+      62
+    ]
+  },
+  {
+    "filename": "synth_0090.jpg",
+    "expected_width_cm": 18.15,
+    "expected_height_cm": 15.44,
+    "card_position": [
+      838,
+      396,
+      85,
+      53
+    ],
+    "object_position": [
+      467,
+      429,
+      181,
+      154
+    ]
+  },
+  {
+    "filename": "synth_0091.jpg",
+    "expected_width_cm": 11.99,
+    "expected_height_cm": 7.0,
+    "card_position": [
+      389,
+      578,
+      85,
+      53
+    ],
+    "object_position": [
+      621,
+      348,
+      119,
+      70
+    ]
+  },
+  {
+    "filename": "synth_0092.jpg",
+    "expected_width_cm": 28.0,
+    "expected_height_cm": 21.75,
+    "card_position": [
+      742,
+      465,
+      85,
+      53
+    ],
+    "object_position": [
+      301,
+      347,
+      280,
+      217
+    ]
+  },
+  {
+    "filename": "synth_0093.jpg",
+    "expected_width_cm": 7.58,
+    "expected_height_cm": 6.17,
+    "card_position": [
+      86,
+      639,
+      85,
+      53
+    ],
+    "object_position": [
+      334,
+      715,
+      75,
+      61
+    ]
+  },
+  {
+    "filename": "synth_0094.jpg",
+    "expected_width_cm": 12.07,
+    "expected_height_cm": 6.86,
+    "card_position": [
+      1042,
+      550,
+      85,
+      53
+    ],
+    "object_position": [
+      812,
+      595,
+      120,
+      68
+    ]
+  },
+  {
+    "filename": "synth_0095.jpg",
+    "expected_width_cm": 8.5,
+    "expected_height_cm": 6.56,
+    "card_position": [
+      152,
+      583,
+      85,
+      53
+    ],
+    "object_position": [
+      614,
+      327,
+      85,
+      65
+    ]
+  },
+  {
+    "filename": "synth_0096.jpg",
+    "expected_width_cm": 12.7,
+    "expected_height_cm": 7.01,
+    "card_position": [
+      389,
+      587,
+      85,
+      53
+    ],
+    "object_position": [
+      606,
+      397,
+      127,
+      70
+    ]
+  },
+  {
+    "filename": "synth_0097.jpg",
+    "expected_width_cm": 36.26,
+    "expected_height_cm": 24.22,
+    "card_position": [
+      1223,
+      206,
+      85,
+      53
+    ],
+    "object_position": [
+      806,
+      152,
+      362,
+      242
+    ]
+  },
+  {
+    "filename": "synth_0098.jpg",
+    "expected_width_cm": 18.66,
+    "expected_height_cm": 14.47,
+    "card_position": [
+      582,
+      148,
+      85,
+      53
+    ],
+    "object_position": [
+      640,
+      649,
+      186,
+      144
+    ]
+  },
+  {
+    "filename": "synth_0099.jpg",
+    "expected_width_cm": 5.33,
+    "expected_height_cm": 2.72,
+    "card_position": [
+      316,
+      677,
+      85,
+      53
+    ],
+    "object_position": [
+      329,
+      514,
+      53,
+      27
+    ]
+  }
+]
