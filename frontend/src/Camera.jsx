@@ -79,6 +79,9 @@ export default function Camera() {
   const [savedAccuracy, setSavedAccuracy] = useState(null);
   const [feedbackBusy, setFeedbackBusy] = useState(false);
 
+  const [swapped, setSwapped] = useState(false);
+  const [lastFiles, setLastFiles] = useState([]);
+
   const selectedRef = ALL_REFS.find((r) => r.name === refChoice);
   const isCustom = refChoice === 'Custom (enter below)';
 
@@ -99,25 +102,26 @@ export default function Camera() {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
+
   const classifyObject = async (base64Image) => {
-  setAiResults(null); // Clear previous results
-  try {
-    const response = await fetch('http://localhost:5000/classify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: base64Image })
-    });
-    
-    const data = await response.json();
-    if (data.status === 'success') {
-      setAiResults(data.detections);
-    } else {
-      console.error("Backend error:", data.error);
+    setAiResults(null);
+    try {
+      const response = await fetch('http://localhost:5000/classify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: base64Image }),
+      });
+
+      const data = await response.json();
+      if (data.status === 'success') {
+        setAiResults(data.detections);
+      } else {
+        console.error('Backend error:', data.error);
+      }
+    } catch (error) {
+      console.error('Classification network error:', error);
     }
-  } catch (error) {
-    console.error("Classification network error:", error);
-  }
-};
+  };
 
   const startCamera = async () => {
     try {
@@ -130,23 +134,25 @@ export default function Camera() {
         overlayRef.current.height = videoRef.current.videoHeight;
       };
       setStreaming(true);
-    } catch (e) { alert('Camera error: ' + e.message); }
+    } catch (e) {
+      alert('Camera error: ' + e.message);
+    }
   };
 
   const stopCamera = () => {
-  const video = videoRef.current;
-  if (video && video.srcObject) {
-    video.srcObject.getTracks().forEach((t) => t.stop());
-    video.srcObject = null;
-  }
-  setStreaming(false);
+    const video = videoRef.current;
+    if (video && video.srcObject) {
+      video.srcObject.getTracks().forEach((t) => t.stop());
+      video.srcObject = null;
+    }
+    setStreaming(false);
 
-  // Clear overlay
-  if (overlayRef.current) {
-    const ctx = overlayRef.current.getContext('2d');
-    ctx.clearRect(0, 0, overlayRef.current.width, overlayRef.current.height);
+    if (overlayRef.current) {
+      const ctx = overlayRef.current.getContext('2d');
+      ctx.clearRect(0, 0, overlayRef.current.width, overlayRef.current.height);
     }
   };
+
   // --- Live detection loop ---
   useEffect(() => {
     if (!streaming || !cvReady) return;
@@ -160,29 +166,27 @@ export default function Camera() {
       const video = videoRef.current;
       const overlay = overlayRef.current;
       if (!video || !overlay || video.readyState < 2) {
-        setTimeout(loop, 200); return;
+        setTimeout(loop, 200);
+        return;
       }
 
-      // Downsample for speed
       const W = 320, H = Math.round((video.videoHeight / video.videoWidth) * 320);
-      tmp.width = W; tmp.height = H;
+      tmp.width = W;
+      tmp.height = H;
       tmpCtx.drawImage(video, 0, 0, W, H);
 
       const src = window.cv.imread(tmp);
       const quads = detectQuads(window.cv, src);
       src.delete();
 
-      // Clear overlay
       const ctx = overlay.getContext('2d');
       ctx.clearRect(0, 0, overlay.width, overlay.height);
 
       if (quads.length > 0) {
-        // Sort by area desc
         quads.sort((a, b) => b.area - a.area);
         const scaleX = overlay.width / W;
         const scaleY = overlay.height / H;
 
-        // Largest = target (white), next = reference (green). If only one, treat as target.
         const target = quads[0];
         const ref = quads[1];
 
@@ -203,14 +207,16 @@ export default function Camera() {
         };
 
         if (target) drawQuad(target, '#ffffff', 'Target');
-        if (ref)    drawQuad(ref, '#22c55e', 'Reference');
+        if (ref) drawQuad(ref, '#22c55e', 'Reference');
       }
 
-      setTimeout(loop, 150); // ~6-7 FPS detection
+      setTimeout(loop, 150);
     };
 
     loop();
-    return () => { stop = true; };
+    return () => {
+      stop = true;
+    };
   }, [streaming, cvReady]);
 
   // --- Capture & send to Flask ---
@@ -233,10 +239,12 @@ export default function Camera() {
   };
 
   // --- Send to server ---
-  const sendToServer = async (files) => {
+  const sendToServer = async (files, isSwap = false) => {
     setBusy(true);
     setResults([]);
     setAiResults(null);
+    setSwapped(isSwap);
+    setLastFiles(files);
     setActualW('');
     setActualH('');
     setSavedAccuracy(null);
@@ -262,6 +270,7 @@ export default function Camera() {
       const form = new FormData();
       form.append('image', file);
       form.append('mode', apiMode);
+      form.append('swap_ref', isSwap ? 'true' : 'false');
       if (refDims) {
         form.append('reference_width_cm', refDims.w);
         form.append('reference_height_cm', refDims.h);
@@ -470,10 +479,10 @@ export default function Camera() {
         {annotated && <img src={annotated} alt="Annotated" className="rounded-lg mb-4 border border-slate-100 dark:border-slate-800" />}
 
         {aiResults && aiResults.length > 0 && (
-            <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <p className="text-xs text-slate-500 font-medium mb-2">DETECTED OBJECT</p>
-              <div className="flex flex-wrap gap-2">
-                {aiResults
+          <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <p className="text-xs text-slate-500 font-medium mb-2">DETECTED OBJECT</p>
+            <div className="flex flex-wrap gap-2">
+              {aiResults
                 .filter((d) => d.confidence >= 0.4)
                 .slice(0, 2)
                 .map((d, idx) => (
@@ -502,11 +511,20 @@ export default function Camera() {
                 <span className="font-semibold">{bestResult.depth_cm} cm</span>
               </div>
             )}
-            
             <div className="flex justify-between"><span className="text-slate-500">Mode</span><span>{bestResult.mode}</span></div>
+
+            {mode === 'reference' && (
+              <button
+                onClick={() => sendToServer(lastFiles, !swapped)}
+                disabled={busy || lastFiles.length === 0}
+                className="w-full mt-2 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 disabled:opacity-40"
+              >
+                {busy ? 'Swapping...' : swapped ? 'Undo Swap (Restore Original)' : 'Swap Ref & Target'}
+              </button>
+            )}
           </div>
         )}
-        
+
         {bestResult && !bestResult.error && bestResult.measurement_id && (
           <div className="mb-4 pb-4 border-b border-slate-100 dark:border-slate-800 space-y-2">
             <p className="text-xs text-slate-500 font-medium">LOG ACTUAL SIZE (RULER)</p>

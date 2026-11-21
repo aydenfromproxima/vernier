@@ -57,6 +57,8 @@ def measure():
     ref_h = request.form.get('reference_height_cm')
     object_desc = request.form.get('object_description', '')
 
+    swap_ref = request.form.get('swap_ref', 'false').lower() == 'true'
+
     file_bytes = np.frombuffer(file.read(), np.uint8)
     image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
     if image is None:
@@ -79,7 +81,12 @@ def measure():
                 kwargs['reference_height_cm'] = parsed_ref_h
             except ValueError:
                 pass
-        result = ReferenceMeasurement(**kwargs).measure_array(image, fastsam_model=fastsam_model, depth_estimator=depth_estimator)
+        result = ReferenceMeasurement(**kwargs).measure_array(
+            image,
+            fastsam_model=fastsam_model,
+            depth_estimator=depth_estimator,
+            swap_ref=swap_ref,
+        )
 
     elif mode == 'no_reference':
         result = {

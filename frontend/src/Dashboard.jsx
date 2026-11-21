@@ -29,6 +29,47 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
+  const exportCSV = () => {
+    if (!history.length) return;
+    const headers = [
+      'Timestamp',
+      'Pipeline Version',
+      'Predicted Width (cm)',
+      'Predicted Height (cm)',
+      'Actual Width (cm)',
+      'Actual Height (cm)',
+      'Accuracy (%)',
+      '3D Flat',
+      'Status',
+    ];
+
+    const rows = history.map((row) => [
+      row.timestamp || '',
+      row.pipeline_version || '',
+      row.predicted_cm?.width ?? '',
+      row.predicted_cm?.height ?? '',
+      row.ground_truth_cm?.width ?? '',
+      row.ground_truth_cm?.height ?? '',
+      row.accuracy_pct ?? '',
+      row.perspective_corrected ? 'Yes' : 'No',
+      row.error ? 'Failed' : 'OK',
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `vernier-measurements-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+
+
   const totalSamples = stats.reduce((sum, s) => sum + (s.samples || 0), 0);
   const overallAvg =
     totalSamples > 0
@@ -50,12 +91,22 @@ export default function Dashboard() {
             Track real-world accuracy across CV pipeline upgrades
           </p>
         </div>
-        <button
-          onClick={fetchData}
-          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
-        >
-          {loading ? 'Refreshing...' : 'Refresh'}
-        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportCSV}
+            disabled={!history.length}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+          >
+            Export CSV
+          </button>
+          <button
+            onClick={fetchData}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+          >
+            {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
+        </div>
       </div>
 
       {error && (

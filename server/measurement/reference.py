@@ -72,9 +72,7 @@ class ReferenceMeasurement:
 
     def _is_perspective_tilted(self, ordered_quad: np.ndarray) -> bool:
         """
-        Trigger Homography if:
-        1) Opposite edges differ by >8% (trapezoid perspective), OR
-        2) Any corner deviates from 90° by >6° (rhombus / diamond shear).
+        Trigger Homography only if opposite edges differ by >8% (camera was tilted).
         """
         tl, tr, br, bl = ordered_quad
         w_top = np.linalg.norm(tr - tl)
@@ -84,20 +82,7 @@ class ReferenceMeasurement:
 
         w_skew = abs(w_top - w_bot) / max(w_top, w_bot, 1e-5)
         h_skew = abs(h_left - h_right) / max(h_left, h_right, 1e-5)
-        if max(w_skew, h_skew) > 0.08:
-            return True
-
-        # Check internal corner angles for rhombus/diamond distortion
-        pts = [tl, tr, br, bl]
-        for i in range(4):
-            v1 = pts[(i - 1) % 4] - pts[i]
-            v2 = pts[(i + 1) % 4] - pts[i]
-            cos_a = np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-6)
-            angle_deg = np.degrees(np.arccos(np.clip(cos_a, -1.0, 1.0)))
-            if abs(angle_deg - 90.0) > 6.0:
-                return True
-
-        return False
+        return max(w_skew, h_skew) > 0.08
 
     def _compute_homography(self, ordered_quad: np.ndarray, px_per_cm: float = 100.0):
         tl, tr, br, bl = ordered_quad
@@ -233,13 +218,13 @@ class ReferenceMeasurement:
 
         return best_contour
 
-    def measure(self, image_path: str, fastsam_model=None, depth_estimator=None):
+    def measure(self, image_path: str, fastsam_model=None):
         image = cv2.imread(image_path)
         if image is None:
             return {"error": "Cannot read image", "mode": "reference"}
-        return self.measure_array(image, fastsam_model=fastsam_model, depth_estimator=depth_estimator)
+        return self.measure_array(image, fastsam_model=fastsam_model)
 
-    def measure_array(self, image: np.ndarray, fastsam_model=None, depth_estimator=None):
+    def measure_array(self, image: np.ndarray, fastsam_model=None, depth_estimator=None, swap_ref: bool = False):
         image = self._resize_if_needed(image)
 
         # Segment every object in the photo using FastSAM-s
@@ -267,6 +252,11 @@ class ReferenceMeasurement:
                 "confidence": 0.0,
             }
 
+        if swap_ref:
+            ref_contour, target_contour = target_contour, ref_contour
+            ref_rect = cv2.minAreaRect(ref_contour)
+            ref_quad = None if self.is_circular_ref else self._extract_quad(ref_contour)
+
         (_, _), (ref_rw, ref_rh), _ = ref_rect
         ppm_long = max(ref_rw, ref_rh) / self.reference_longer_cm
         ppm_short = min(ref_rw, ref_rh) / self.reference_shorter_cm
@@ -282,13 +272,7 @@ class ReferenceMeasurement:
                 try:
                     px_per_cm = 100.0
                     H = self._compute_homography(ordered_ref_quad, px_per_cm=px_per_cm)
-                    
-                    hull = cv2.convexHull(target_contour)
-                    clean_poly = cv2.approxPolyDP(hull, 0.02 * cv2.arcLength(hull, True), True)
-                    warped_tgt = cv2.perspectiveTransform(clean_poly.astype(np.float32), H)
-                
-                    
-                    
+                    warped_tgt = cv2.perspectiveTransform(target_contour.astype(np.float32), H)
                     (_, _), (wt_w, wt_h), _ = cv2.minAreaRect(warped_tgt)
                     cand_w = max(wt_w, wt_h) / px_per_cm
                     cand_h = min(wt_w, wt_h) / px_per_cm
@@ -309,23 +293,6 @@ class ReferenceMeasurement:
         base_conf = (0.65 * ref_score) + (0.35 * (0.95 if perspective_corrected else scale_consistency))
         confidence = round(max(0.1, min(0.99, base_conf)), 2)
 
-        depth_cm = None
-        if depth_estimator is not None:
-            d3 = depth_estimator.estimate(
-                image,
-                ref_contour=ref_contour,
-                target_contour=target_contour,
-                pixels_per_metric=self.pixels_per_metric,
-                is_tilted=perspective_corrected,
-            )
-            depth_cm = d3["depth_cm"]
-
-            # Draw cuboid polygon (magenta) and detected vertical height edges (orange)
-            if d3["cuboid_poly"] is not None:
-                cv2.polylines(image, [d3["cuboid_poly"]], True, (255, 0, 255), 2)
-            for p1, p2, _ in d3["vertical_edges"][:3]:
-                cv2.line(image, p1, p2, (0, 165, 255), 3)
-
         # Draw clean overlays on the original image
         if perspective_corrected and ordered_ref_quad is not None:
             cv2.polylines(image, [np.intp(ordered_ref_quad)], True, (0, 255, 0), 3)
@@ -341,11 +308,12 @@ class ReferenceMeasurement:
             cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 0), 2,
         )
 
-        if depth_estimator is None:
-            hull = cv2.convexHull(target_contour)
-            clean_poly = cv2.approxPolyDP(hull, 0.02 * cv2.arcLength(hull, True), True)
-            cv2.polylines(image, [clean_poly], True, (255, 0, 255), 3)
-            
+        # Draw the exact FastSAM mask outline (cyan) + rotated bounding box (white)
+
+        hull = cv2.convexHull(target_contour)
+        clean_poly = cv2.approxPolyDP(hull, 0.02 * cv2.arcLength(hull, True), True)
+        cv2.polylines(image, [clean_poly], True, (20, 20, 20), 6)
+        cv2.polylines(image, [clean_poly], True, (255, 0, 255), 3)
         
         tx, ty, tw, th = cv2.boundingRect(target_contour)
         cv2.putText(
@@ -359,7 +327,6 @@ class ReferenceMeasurement:
         return {
             "width_cm": round(object_width_cm, 2),
             "height_cm": round(object_height_cm, 2),
-            "depth_cm": depth_cm,
             "confidence": confidence,
             "mode": "reference",
             "perspective_corrected": perspective_corrected,
