@@ -473,27 +473,36 @@ export default function Camera() {
             <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
               <p className="text-xs text-slate-500 font-medium mb-2">DETECTED OBJECT</p>
               <div className="flex flex-wrap gap-2">
-                {aiResults.map((det, idx) => (
+                {aiResults
+                .filter((d) => d.confidence >= 0.4)
+                .slice(0, 2)
+                .map((d, idx) => (
                   <span
                     key={idx}
-                    className={`text-xs px-2.5 py-1 rounded-full font-medium capitalize ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${
                       idx === 0
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    {det.class_name} ({(det.confidence * 100).toFixed(0)}%)
+                    {d.class_name}
                   </span>
                 ))}
-              </div>
             </div>
-          )}
+          </div>
+        )}
 
         {bestResult && !bestResult.error && (
           <div className="space-y-2 text-sm mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex justify-between"><span className="text-slate-500">Width</span><span>{bestResult.width_cm} cm</span></div>
             <div className="flex justify-between"><span className="text-slate-500">Height</span><span>{bestResult.height_cm} cm</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Confidence</span><span>{bestResult.confidence ? (bestResult.confidence * 100).toFixed(0) + '%' : '-'}</span></div>
+            {bestResult.depth_cm !== null && bestResult.depth_cm !== undefined && (
+              <div className="flex justify-between text-sm">
+                <span className="text-slate-500">Depth (3D)</span>
+                <span className="font-semibold">{bestResult.depth_cm} cm</span>
+              </div>
+            )}
+            
             <div className="flex justify-between"><span className="text-slate-500">Mode</span><span>{bestResult.mode}</span></div>
           </div>
         )}

@@ -15,6 +15,11 @@ from measurement.reference import ReferenceMeasurement
 from measurement.imu import IMUMeasurement
 from db import log_measurement, save_ground_truth, get_accuracy_stats, get_recent_measurements
 
+from measurement.depth_3d import Depth3DEstimator
+
+PIPELINE_VERSION = "v2.1-fastsam-3d"
+depth_estimator = Depth3DEstimator()
+
 load_dotenv()
 
 PIPELINE_VERSION = "v2.0-fastsam"
@@ -74,7 +79,7 @@ def measure():
                 kwargs['reference_height_cm'] = parsed_ref_h
             except ValueError:
                 pass
-        result = ReferenceMeasurement(**kwargs).measure_array(image, fastsam_model=fastsam_model)
+        result = ReferenceMeasurement(**kwargs).measure_array(image, fastsam_model=fastsam_model, depth_estimator=depth_estimator)
 
     elif mode == 'no_reference':
         result = {
