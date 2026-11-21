@@ -74,3 +74,28 @@ def get_accuracy_stats():
         {"$sort": {"_id": 1}},
     ]
     return list(measurements_col.aggregate(pipeline))
+
+def get_recent_measurements(limit: int = 30):
+    """Return the most recent measurements for the History table."""
+    cursor = measurements_col.find(
+        {},
+        {
+            "timestamp": 1,
+            "pipeline_version": 1,
+            "predicted_cm": 1,
+            "ground_truth_cm": 1,
+            "accuracy_pct": 1,
+            "confidence": 1,
+            "perspective_corrected": 1,
+            "description": 1,
+            "error": 1,
+        },
+    ).sort("timestamp", -1).limit(limit)
+
+    records = []
+    for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        if doc.get("timestamp"):
+            doc["timestamp"] = doc["timestamp"].isoformat()
+        records.append(doc)
+    return records

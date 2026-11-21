@@ -11,6 +11,7 @@ export default defineConfig({
       '/classify': 'http://localhost:5000',
       '/feedback': 'http://localhost:5000',
       '/stats': 'http://localhost:5000',
+      '/history': 'http://localhost:5000',
     },
   },
 })

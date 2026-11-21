@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import Home from './Home';
 import Camera from './Camera';
+import Dashboard from './Dashboard';
 import logo from './assets/vernier-logo.png';
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
         <div className="flex gap-6">
           {navBtn('home', 'Home')}
           {navBtn('camera', 'Measure')}
+          {navBtn('analytics', 'Analytics')}
         </div>
         <button
           onClick={() => setDark(!dark)}
@@ -47,7 +49,9 @@ export default function App() {
         </button>
       </nav>
 
-      {page === 'home' ? <Home onStart={() => setPage('camera')} /> : <Camera />}
+      {page === 'home' && <Home onStart={() => setPage('camera')} />}
+      {page === 'camera' && <Camera />}
+      {page === 'analytics' && <Dashboard />}
     </div>
   );
 }

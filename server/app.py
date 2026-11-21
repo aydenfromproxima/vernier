@@ -9,9 +9,11 @@ from PIL import Image
 from ultralytics import YOLO, FastSAM
 from dotenv import load_dotenv
 
+
+
 from measurement.reference import ReferenceMeasurement
 from measurement.imu import IMUMeasurement
-from db import log_measurement, save_ground_truth, get_accuracy_stats
+from db import log_measurement, save_ground_truth, get_accuracy_stats, get_recent_measurements
 
 load_dotenv()
 
@@ -131,6 +133,14 @@ def accuracy_stats():
     except Exception as e:
         return jsonify({"error": f"Could not fetch stats: {str(e)}"}), 500
 
+@app.route('/history', methods=['GET'])
+def measurement_history():
+    try:
+        limit = int(request.args.get('limit', 30))
+        records = get_recent_measurements(limit=min(limit, 100))
+        return jsonify({"status": "ok", "history": records})
+    except Exception as e:
+        return jsonify({"error": f"Could not fetch history: {str(e)}"}), 500
 
 @app.route('/classify', methods=['POST'])
 def classify_image():
