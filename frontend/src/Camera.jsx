@@ -2,27 +2,57 @@ import { useRef, useState, useEffect } from 'react';
 import useOpenCV from './lib/useOpenCV';
 import { detectQuads } from './lib/detectRect';
 
-const COMMON_REFERENCES = [
-  { name: 'Credit Card (default)', w: 8.56, h: 5.398 },
-  { name: 'A4 Paper',              w: 29.7, h: 21.0 },
-  { name: 'US Dollar Bill',        w: 15.6, h: 6.63 },
-  { name: '₹10 Note (old)',        w: 13.7, h: 6.3 },
-  { name: '₹20 Note (old)',        w: 14.7, h: 6.3 },
-  { name: '₹50 Note (old)',        w: 14.7, h: 7.3 },
-  { name: '₹100 Note (old)',       w: 15.7, h: 7.3 },
-  { name: '₹500 Note (old)',       w: 15.7, h: 7.3 },
-  { name: '₹2000 Note (old)',      w: 16.6, h: 6.6 },
-  { name: '₹10 Note (new)',        w: 12.3, h: 6.3 },
-  { name: '₹20 Note (new)',        w: 12.9, h: 6.3 },
-  { name: '₹50 Note (new)',        w: 13.5, h: 6.6 },
-  { name: '₹100 Note (new)',       w: 14.2, h: 6.6 },
-  { name: '₹200 Note (new)',       w: 14.6, h: 6.6 },
-  { name: '₹500 Note (new)',       w: 15.0, h: 6.6 },
-  { name: '₹2000 Note (new)',      w: 16.6, h: 6.6 },
-  { name: '15 cm Ruler',           w: 15.0, h: 2.5 },
-  { name: 'CD / DVD',              w: 12.0, h: 12.0 },
-  { name: 'Custom (enter below)',  w: 0,    h: 0 },
+const REFERENCE_GROUPS = [
+  {
+    label: 'Cards & Paper',
+    items: [
+      { name: 'Credit Card (default)', w: 8.56, h: 5.398 },
+      { name: 'A4 Paper',              w: 29.7, h: 21.0 },
+      { name: 'US Letter',             w: 27.94, h: 21.59 },
+      { name: 'US Dollar Bill',        w: 15.6,  h: 6.63 },
+    ],
+  },
+  {
+    label: 'Indian Currency — Old Series',
+    items: [
+      { name: '₹10 Note (old)',   w: 13.7, h: 6.3 },
+      { name: '₹20 Note (old)',   w: 14.7, h: 6.3 },
+      { name: '₹50 Note (old)',   w: 14.7, h: 7.3 },
+      { name: '₹100 Note (old)',  w: 15.7, h: 7.3 },
+      { name: '₹500 Note (old)',  w: 15.7, h: 7.3 },
+      { name: '₹2000 Note (old)', w: 16.6, h: 6.6 },
+    ],
+  },
+  {
+    label: 'Indian Currency — New Series',
+    items: [
+      { name: '₹10 Note (new)',   w: 12.3, h: 6.3 },
+      { name: '₹20 Note (new)',   w: 12.9, h: 6.3 },
+      { name: '₹50 Note (new)',   w: 13.5, h: 6.6 },
+      { name: '₹100 Note (new)',  w: 14.2, h: 6.6 },
+      { name: '₹200 Note (new)',  w: 14.6, h: 6.6 },
+      { name: '₹500 Note (new)',  w: 15.0, h: 6.6 },
+      { name: '₹2000 Note (new)', w: 16.6, h: 6.6 },
+    ],
+  },
+  {
+    label: 'Rulers & Disks',
+    items: [
+      { name: '15 cm Ruler',  w: 15.0, h: 2.5 },
+      { name: '30 cm Ruler',  w: 30.0, h: 3.0 },
+      { name: 'CD / DVD',     w: 12.0, h: 12.0 },
+    ],
+  },
+  {
+    label: 'Custom',
+    items: [
+      { name: 'Custom (enter below)', w: 0, h: 0 },
+    ],
+  },
 ];
+
+// Flat list for lookup
+const ALL_REFS = REFERENCE_GROUPS.flatMap((g) => g.items);
 
 export default function Camera() {
   const cvReady = useOpenCV();
@@ -32,6 +62,7 @@ export default function Camera() {
   const fileInputRef = useRef(null);
 
   const [mode, setMode] = useState('reference');
+  const [aiResults, setAiResults] = useState(null);
   const [inputMethod, setInputMethod] = useState('camera');
   const [streaming, setStreaming] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -43,8 +74,12 @@ export default function Camera() {
 
   const [results, setResults] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [actualW, setActualW] = useState('');
+  const [actualH, setActualH] = useState('');
+  const [savedAccuracy, setSavedAccuracy] = useState(null);
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
 
-  const selectedRef = COMMON_REFERENCES.find((r) => r.name === refChoice);
+  const selectedRef = ALL_REFS.find((r) => r.name === refChoice);
   const isCustom = refChoice === 'Custom (enter below)';
 
   const getRefDimensions = () => {
@@ -57,6 +92,33 @@ export default function Camera() {
   };
 
   // --- Camera control ---
+  const fileToBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  const classifyObject = async (base64Image) => {
+  setAiResults(null); // Clear previous results
+  try {
+    const response = await fetch('http://localhost:5000/classify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: base64Image })
+    });
+    
+    const data = await response.json();
+    if (data.status === 'success') {
+      setAiResults(data.detections);
+    } else {
+      console.error("Backend error:", data.error);
+    }
+  } catch (error) {
+    console.error("Classification network error:", error);
+  }
+};
+
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -71,6 +133,20 @@ export default function Camera() {
     } catch (e) { alert('Camera error: ' + e.message); }
   };
 
+  const stopCamera = () => {
+  const video = videoRef.current;
+  if (video && video.srcObject) {
+    video.srcObject.getTracks().forEach((t) => t.stop());
+    video.srcObject = null;
+  }
+  setStreaming(false);
+
+  // Clear overlay
+  if (overlayRef.current) {
+    const ctx = overlayRef.current.getContext('2d');
+    ctx.clearRect(0, 0, overlayRef.current.width, overlayRef.current.height);
+    }
+  };
   // --- Live detection loop ---
   useEffect(() => {
     if (!streaming || !cvReady) return;
@@ -160,6 +236,11 @@ export default function Camera() {
   const sendToServer = async (files) => {
     setBusy(true);
     setResults([]);
+    setAiResults(null);
+    setActualW('');
+    setActualH('');
+    setSavedAccuracy(null);
+
     const apiMode = mode === 'no_ref' ? 'no_reference' : 'reference';
     const refDims = mode === 'reference' ? getRefDimensions() : null;
 
@@ -167,6 +248,13 @@ export default function Camera() {
       setBusy(false);
       setResults([{ filename: '-', error: 'Enter valid reference dimensions.' }]);
       return;
+    }
+
+    // Kick off YOLO classification in parallel on the first image
+    if (files.length > 0) {
+      fileToBase64(files[0])
+        .then((b64) => classifyObject(b64))
+        .catch((err) => console.error('Base64 conversion error:', err));
     }
 
     const fileResults = [];
@@ -188,8 +276,36 @@ export default function Camera() {
         fileResults.push({ filename: file.name, error: 'Server unreachable' });
       }
     }
+
     setResults(fileResults);
     setBusy(false);
+  };
+
+  const submitFeedback = async () => {
+    if (!bestResult?.measurement_id) return;
+    const w = parseFloat(actualW);
+    const h = parseFloat(actualH);
+    if (!w || !h) return;
+
+    setFeedbackBusy(true);
+    try {
+      const res = await fetch('/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          measurement_id: bestResult.measurement_id,
+          actual_width_cm: w,
+          actual_height_cm: h,
+        }),
+      });
+      const data = await res.json();
+      if (data.status === 'saved') {
+        setSavedAccuracy(data.accuracy_pct);
+      }
+    } catch (err) {
+      console.error('Feedback error:', err);
+    }
+    setFeedbackBusy(false);
   };
 
   const bestResult = results
@@ -259,9 +375,20 @@ export default function Camera() {
             </div>
             <canvas ref={captureCanvasRef} className="hidden" />
             <div className="p-4 flex justify-between">
-              <button onClick={startCamera} className="btn-secondary">Start Camera</button>
-              <button onClick={captureFromCamera} disabled={!streaming || busy}
-                className="btn-primary disabled:bg-slate-300 dark:disabled:bg-slate-700">
+              {!streaming ? (
+                <button onClick={startCamera} className="btn-primary">
+                  ▶ Start Camera
+                </button>
+              ) : (
+                <button onClick={stopCamera} className="btn-secondary">
+                  ⏹ Stop Camera
+                </button>
+              )}
+              <button
+                onClick={captureFromCamera}
+                disabled={!streaming || busy}
+                className="btn-primary disabled:bg-slate-300 dark:disabled:bg-slate-700"
+              >
                 {busy ? 'Measuring...' : 'Capture & Measure'}
               </button>
             </div>
@@ -298,12 +425,20 @@ export default function Camera() {
         {mode === 'reference' && (
           <div className="card p-5 space-y-4">
             <h3 className="font-semibold">Reference Object</h3>
-            <select value={refChoice} onChange={(e) => setRefChoice(e.target.value)}
-              className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800">
-              {COMMON_REFERENCES.map((r) => (
-                <option key={r.name} value={r.name}>
-                  {r.name}{r.w ? ` — ${r.w} × ${r.h} cm` : ''}
-                </option>
+
+            <select
+              value={refChoice}
+              onChange={(e) => setRefChoice(e.target.value)}
+              className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800"
+            >
+              {REFERENCE_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.items.map((r) => (
+                    <option key={r.name} value={r.name}>
+                      {r.name}{r.w ? ` — ${r.w} × ${r.h} cm` : ''}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
 
@@ -333,6 +468,27 @@ export default function Camera() {
         {busy && <p className="text-sm text-slate-500">Processing...</p>}
         {!busy && results.length === 0 && <p className="text-sm text-slate-500">No measurement yet.</p>}
         {annotated && <img src={annotated} alt="Annotated" className="rounded-lg mb-4 border border-slate-100 dark:border-slate-800" />}
+
+        {aiResults && aiResults.length > 0 && (
+            <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <p className="text-xs text-slate-500 font-medium mb-2">DETECTED OBJECT</p>
+              <div className="flex flex-wrap gap-2">
+                {aiResults.map((det, idx) => (
+                  <span
+                    key={idx}
+                    className={`text-xs px-2.5 py-1 rounded-full font-medium capitalize ${
+                      idx === 0
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {det.class_name} ({(det.confidence * 100).toFixed(0)}%)
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
         {bestResult && !bestResult.error && (
           <div className="space-y-2 text-sm mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex justify-between"><span className="text-slate-500">Width</span><span>{bestResult.width_cm} cm</span></div>
@@ -341,6 +497,43 @@ export default function Camera() {
             <div className="flex justify-between"><span className="text-slate-500">Mode</span><span>{bestResult.mode}</span></div>
           </div>
         )}
+        
+        {bestResult && !bestResult.error && bestResult.measurement_id && (
+          <div className="mb-4 pb-4 border-b border-slate-100 dark:border-slate-800 space-y-2">
+            <p className="text-xs text-slate-500 font-medium">LOG ACTUAL SIZE (RULER)</p>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                step="0.1"
+                placeholder="Actual W (cm)"
+                value={actualW}
+                onChange={(e) => setActualW(e.target.value)}
+                className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800"
+              />
+              <input
+                type="number"
+                step="0.1"
+                placeholder="Actual H (cm)"
+                value={actualH}
+                onChange={(e) => setActualH(e.target.value)}
+                className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800"
+              />
+            </div>
+            <button
+              onClick={submitFeedback}
+              disabled={feedbackBusy || !actualW || !actualH}
+              className="w-full py-1.5 rounded-lg text-xs font-medium bg-slate-800 dark:bg-slate-700 text-white disabled:opacity-40"
+            >
+              {feedbackBusy ? 'Saving...' : 'Save & Calculate Accuracy'}
+            </button>
+            {savedAccuracy !== null && (
+              <p className={`text-xs font-semibold text-center ${savedAccuracy >= 90 ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                Logged Accuracy: {savedAccuracy}%
+              </p>
+            )}
+          </div>
+        )}
+
         {results.find((r) => r.error) && (
           <p className="text-sm text-red-600 dark:text-red-400 mb-3">{results.find((r) => r.error).error}</p>
         )}

@@ -1,12 +1,16 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
+    host: true,
+    allowedHosts: true,
     proxy: {
-      '/api': 'http://localhost:5000',   // Node backend
+      '/measure': 'http://localhost:5000',
+      '/classify': 'http://localhost:5000',
+      '/feedback': 'http://localhost:5000',
+      '/stats': 'http://localhost:5000',
     },
   },
-});
+})
