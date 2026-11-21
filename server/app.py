@@ -6,7 +6,7 @@ import uuid
 import cv2
 import numpy as np
 from PIL import Image
-from ultralytics import YOLO
+from ultralytics import YOLO, FastSAM
 from dotenv import load_dotenv
 
 from measurement.reference import ReferenceMeasurement
@@ -15,13 +15,14 @@ from db import log_measurement, save_ground_truth, get_accuracy_stats
 
 load_dotenv()
 
-# Bump this string whenever you upgrade reference.py so MongoDB tracks accuracy per version
-PIPELINE_VERSION = "v1.4-yolo11-seg"
+PIPELINE_VERSION = "v2.0-fastsam"
 
-# Load YOLOv8 Nano model (downloads automatically on first run)
+# 1. FastSAM-s for class-agnostic object & reference segmentation (~23 MB, auto-downloads)
+fastsam_model = FastSAM('FastSAM-s.pt')
+
+# 2. YOLO11-seg for object classification labels (/classify)
 yolo_model = YOLO('yolo11s-seg.pt')
 
-# In-memory storage for the "pending labels" review queue
 PENDING_LABELS = []
 
 app = Flask(__name__)
@@ -71,7 +72,7 @@ def measure():
                 kwargs['reference_height_cm'] = parsed_ref_h
             except ValueError:
                 pass
-        result = ReferenceMeasurement(**kwargs).measure_array(image, yolo_model=yolo_model)
+        result = ReferenceMeasurement(**kwargs).measure_array(image, fastsam_model=fastsam_model)
 
     elif mode == 'no_reference':
         result = {
@@ -85,7 +86,6 @@ def measure():
     if object_desc:
         result['description'] = object_desc
 
-    # Log to MongoDB (non-blocking if DB is offline)
     try:
         measurement_id = log_measurement(
             result=result,
@@ -102,10 +102,6 @@ def measure():
 
 @app.route('/feedback', methods=['POST'])
 def submit_feedback():
-    """
-    Attach actual ruler dimensions to a logged measurement to compute accuracy %.
-    Expected JSON: { "measurement_id": "...", "actual_width_cm": 21.0, "actual_height_cm": 17.5 }
-    """
     data = request.get_json(silent=True) or {}
     measurement_id = data.get('measurement_id')
     actual_w = data.get('actual_width_cm')
@@ -129,7 +125,6 @@ def submit_feedback():
 
 @app.route('/stats', methods=['GET'])
 def accuracy_stats():
-    """Return average accuracy grouped by pipeline_version."""
     try:
         stats = get_accuracy_stats()
         return jsonify({"status": "ok", "stats": stats})

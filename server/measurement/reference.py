@@ -13,98 +13,29 @@ class ReferenceMeasurement:
         self.is_circular_ref = abs(self.reference_ratio - 1.0) < 0.05
         self.pixels_per_metric = None
 
-    def _resize_if_needed(self, image: np.ndarray, max_dim: int = 1400) -> np.ndarray:
+    def _resize_if_needed(self, image: np.ndarray, max_dim: int = 1280) -> np.ndarray:
         h, w = image.shape[:2]
         if max(h, w) <= max_dim:
             return image
         scale = max_dim / max(h, w)
         return cv2.resize(image, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
 
-    def find_contours(self, image: np.ndarray):
+    def _get_fastsam_contours(self, image: np.ndarray, fastsam_model):
         """
-        Multi-channel (LAB) edge detection + adaptive thresholding.
-        Preserves colour boundaries that disappear in grayscale.
+        Run FastSAM-s to get clean, class-agnostic pixel masks for every object in the frame.
         """
-        lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
-        l_ch, a_ch, b_ch = cv2.split(lab)
-
-        # Enhance luminance contrast
-        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-        l_ch = clahe.apply(l_ch)
-
-        # Run Canny on each colour channel and merge the edges
-        combined_edges = np.zeros(l_ch.shape, dtype=np.uint8)
-        for ch in (l_ch, a_ch, b_ch):
-            blurred = cv2.bilateralFilter(ch, d=7, sigmaColor=50, sigmaSpace=50)
-            v = np.median(blurred)
-            low = int(max(10, 0.45 * v))
-            high = int(min(255, 1.35 * v))
-            edges = cv2.Canny(blurred, low, high)
-            combined_edges = cv2.bitwise_or(combined_edges, edges)
-
-        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
-        closed_edges = cv2.morphologyEx(combined_edges, cv2.MORPH_CLOSE, kernel, iterations=2)
-        c1, _ = cv2.findContours(closed_edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-
-        # Pass 2: Adaptive threshold on luminance for clean solid shapes
-        l_blur = cv2.bilateralFilter(l_ch, d=9, sigmaColor=75, sigmaSpace=75)
-        thresh = cv2.adaptiveThreshold(
-            l_blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 7
-        )
-        closed_thresh = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel, iterations=2)
-        c2, _ = cv2.findContours(closed_thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-
-        return list(c1) + list(c2)
-
-    def _segment_by_table_color(self, image: np.ndarray, ref_contour: np.ndarray):
-        """
-        Sample the table/desk color in a ring right outside the reference card (in LAB space)
-        and segment everything that stands out from the table.
-        """
-        h, w = image.shape[:2]
-        ref_mask = np.zeros((h, w), dtype=np.uint8)
-        cv2.drawContours(ref_mask, [ref_contour], -1, 255, thickness=cv2.FILLED)
-
-        inner = cv2.dilate(ref_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
-        outer = cv2.dilate(ref_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81)))
-        ring_mask = cv2.subtract(outer, inner)
-
-        lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB).astype(np.float32)
-        ring_pixels = lab[ring_mask > 0]
-        if len(ring_pixels) < 100:
+        if fastsam_model is None:
             return []
 
-        table_lab = np.median(ring_pixels, axis=0)
-
-        diff = lab - table_lab
-        dist = np.sqrt((0.7 * diff[:, :, 0]) ** 2 + (1.2 * diff[:, :, 1]) ** 2 + (1.2 * diff[:, :, 2]) ** 2)
-
-        ring_diff = ring_pixels - table_lab
-        ring_dist = np.sqrt(
-            (0.7 * ring_diff[:, 0]) ** 2
-            + (1.2 * ring_diff[:, 1]) ** 2
-            + (1.2 * ring_diff[:, 2]) ** 2
+        results = fastsam_model(
+            image,
+            retina_masks=True,
+            imgsz=640,
+            conf=0.35,
+            iou=0.85,
+            verbose=False,
         )
-        dynamic_thresh = max(18.0, min(42.0, float(np.percentile(ring_dist, 95) * 1.6)))
-        fg_mask = (dist > dynamic_thresh).astype(np.uint8) * 255
 
-        k_open = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
-        k_close = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
-        fg_mask = cv2.morphologyEx(fg_mask, cv2.MORPH_OPEN, k_open, iterations=1)
-        fg_mask = cv2.morphologyEx(fg_mask, cv2.MORPH_CLOSE, k_close, iterations=2)
-
-        contours, _ = cv2.findContours(fg_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        return list(contours)
-
-    def _segment_by_yolo(self, image: np.ndarray, yolo_model):
-        """
-        Use YOLO11-seg pixel masks to extract clean target object contours.
-        Great for textured/patterned tables where color segmentation breaks.
-        """
-        if yolo_model is None:
-            return []
-
-        results = yolo_model(image, verbose=False, conf=0.25)
         h, w = image.shape[:2]
         contours = []
 
@@ -133,16 +64,15 @@ class ReferenceMeasurement:
         rect = np.zeros((4, 2), dtype=np.float32)
         s = pts.sum(axis=1)
         diff = np.diff(pts, axis=1).reshape(-1)
-        rect[0] = pts[np.argmin(s)]
-        rect[2] = pts[np.argmax(s)]
-        rect[1] = pts[np.argmin(diff)]
-        rect[3] = pts[np.argmax(diff)]
+        rect[0] = pts[np.argmin(s)]      # top-left
+        rect[2] = pts[np.argmax(s)]      # bottom-right
+        rect[1] = pts[np.argmin(diff)]   # top-right
+        rect[3] = pts[np.argmax(diff)]   # bottom-left
         return rect
 
     def _is_perspective_tilted(self, ordered_quad: np.ndarray) -> bool:
         """
-        Only trigger Homography if opposite edges of the reference card differ by >8%,
-        meaning the camera was actually tilted.
+        Trigger Homography only if opposite edges differ by >8% (camera was tilted).
         """
         tl, tr, br, bl = ordered_quad
         w_top = np.linalg.norm(tr - tl)
@@ -180,7 +110,9 @@ class ReferenceMeasurement:
         img_area = img_h * img_w
         area = cv2.contourArea(contour)
 
-        if area < max(800, img_area * 0.004) or area > img_area * 0.35:
+        # Small reference objects (cards, coins, notes) shouldn't take up >15% of the frame
+        max_ref_share = 0.15 if self.reference_longer_cm <= 16.0 else 0.35
+        if area < max(800, img_area * 0.004) or area > img_area * max_ref_share:
             return None, None, None
 
         rect = cv2.minAreaRect(contour)
@@ -195,7 +127,7 @@ class ReferenceMeasurement:
         if self.reference_ratio > 3.5:
             max_ratio_diff = 0.30 * self.reference_ratio
         else:
-            max_ratio_diff = 0.35 if quad is not None else 0.22
+            max_ratio_diff = 0.35 if quad is not None else 0.25
 
         if ratio_diff > max_ratio_diff:
             return None, None, None
@@ -207,7 +139,17 @@ class ReferenceMeasurement:
 
         vertex_bonus = 1.0 if quad is not None else 0.80
         ratio_score = max(0.0, 1.0 - (ratio_diff / max_ratio_diff))
-        score = (0.50 * ratio_score) + (0.35 * min(rectangularity, 1.0)) + (0.15 * vertex_bonus)
+
+        # Slight preference for smaller candidates when two objects share the same aspect ratio
+        area_ratio = area / img_area
+        compactness_bonus = max(0.0, 1.0 - (area_ratio / max_ref_share))
+
+        score = (
+            (0.45 * ratio_score)
+            + (0.30 * min(rectangularity, 1.0))
+            + (0.15 * vertex_bonus)
+            + (0.10 * compactness_bonus)
+        )
         return score, rect, quad
 
     def get_reference_object(self, contours, img_shape):
@@ -238,16 +180,19 @@ class ReferenceMeasurement:
 
         for c in contours:
             area = cv2.contourArea(c)
-            if area < max(2000, img_area * 0.015) or area > img_area * 0.60:
+            if area < max(2000, img_area * 0.015) or area > img_area * 0.65:
                 continue
 
+            # Ignore the desk/table enclosing the reference card
             if cv2.pointPolygonTest(c, ref_center, False) >= 0:
                 continue
 
+            # Ignore duplicates of the reference card
             c_bbox = cv2.boundingRect(c)
             if self._box_iou(c_bbox, ref_bbox) > 0.25:
                 continue
 
+            # Ignore background blankets/floor hugging >=2 edges of the frame
             x, y, w, h = c_bbox
             border_touches = sum([x <= 5, y <= 5, (x + w) >= img_w - 5, (y + h) >= img_h - 5])
             if border_touches >= 2:
@@ -258,8 +203,8 @@ class ReferenceMeasurement:
             if rw < 25 or rh < 25:
                 continue
 
-            aspect = max(rw, rh) / min(rw, rh)
-            if aspect > 7.0:
+            # Ignore thin desk slots/grooves
+            if (max(rw, rh) / min(rw, rh)) > 7.0:
                 continue
 
             fill = area / (rw * rh)
@@ -273,37 +218,33 @@ class ReferenceMeasurement:
 
         return best_contour
 
-    def measure(self, image_path: str, yolo_model=None):
+    def measure(self, image_path: str, fastsam_model=None):
         image = cv2.imread(image_path)
         if image is None:
             return {"error": "Cannot read image", "mode": "reference"}
-        return self.measure_array(image, yolo_model=yolo_model)
+        return self.measure_array(image, fastsam_model=fastsam_model)
 
-    def measure_array(self, image: np.ndarray, yolo_model=None):
+    def measure_array(self, image: np.ndarray, fastsam_model=None):
         image = self._resize_if_needed(image)
-        contours = self.find_contours(image)
 
-        ref_contour, ref_rect, ref_quad, ref_score = self.get_reference_object(contours, image.shape)
-        if ref_contour is None or ref_rect is None:
+        # Segment every object in the photo using FastSAM-s
+        contours = self._get_fastsam_contours(image, fastsam_model)
+        if not contours:
             return {
-                "error": "No reference object detected. Place it flat on a contrasting surface.",
+                "error": "FastSAM could not segment any objects. Try better lighting.",
                 "mode": "reference",
                 "confidence": 0.0,
             }
 
-        # 1. Try LAB table-color segmentation first (best on solid desks)
-        lab_contours = self._segment_by_table_color(image, ref_contour)
-        target_contour = self._select_target_object(lab_contours, ref_contour, ref_rect, image.shape)
+        ref_contour, ref_rect, ref_quad, ref_score = self.get_reference_object(contours, image.shape)
+        if ref_contour is None or ref_rect is None:
+            return {
+                "error": "No reference object detected. Make sure the full card is visible.",
+                "mode": "reference",
+                "confidence": 0.0,
+            }
 
-        # 2. Fallback to YOLO11-seg pixel masks (best on patterned/wooden tables)
-        if target_contour is None and yolo_model is not None:
-            yolo_contours = self._segment_by_yolo(image, yolo_model)
-            target_contour = self._select_target_object(yolo_contours, ref_contour, ref_rect, image.shape)
-
-        # 3. Final fallback to Canny/Adaptive contours
-        if target_contour is None:
-            target_contour = self._select_target_object(contours, ref_contour, ref_rect, image.shape)
-
+        target_contour = self._select_target_object(contours, ref_contour, ref_rect, image.shape)
         if target_contour is None:
             return {
                 "error": "Reference found, but no target object detected.",
@@ -347,7 +288,7 @@ class ReferenceMeasurement:
         base_conf = (0.65 * ref_score) + (0.35 * (0.95 if perspective_corrected else scale_consistency))
         confidence = round(max(0.1, min(0.99, base_conf)), 2)
 
-        # Draw overlays
+        # Draw clean overlays on the original image
         if perspective_corrected and ordered_ref_quad is not None:
             cv2.polylines(image, [np.intp(ordered_ref_quad)], True, (0, 255, 0), 3)
         else:
@@ -362,6 +303,8 @@ class ReferenceMeasurement:
             cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 0), 2,
         )
 
+        # Draw the exact FastSAM mask outline (cyan) + rotated bounding box (white)
+        cv2.drawContours(image, [target_contour], -1, (255, 255, 0), 2)
         cv2.drawContours(image, [np.intp(cv2.boxPoints(tgt_rect))], 0, (255, 255, 255), 3)
         tx, ty, tw, th = cv2.boundingRect(target_contour)
         cv2.putText(
