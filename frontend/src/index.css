@@ -30,3 +30,32 @@ body {
   @apply bg-white/90 dark:bg-slate-900/80 backdrop-blur border
          border-slate-200 dark:border-slate-800 rounded-2xl;
 }
+
+
+/* Smooth page-to-page entrance */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth fallback for browsers without View Transitions */
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Disable default crossfade so our circular ripple takes over */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

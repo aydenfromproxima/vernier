@@ -59,11 +59,48 @@ export default function App() {
     navigate('home');
   };
 
+  const toggleTheme = (e) => {
+    const nextDark = !dark;
+
+    if (!document.startViewTransition) {
+      setDark(nextDark);
+      return;
+    }
+
+    const x = e.clientX;
+    const y = e.clientY;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      document.documentElement.classList.toggle('dark', nextDark);
+      setDark(nextDark);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 500,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+    });
+  };
+
   return (
     <div className="min-h-screen">
       {/* TOP NAVBAR */}
       <nav className="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="w-full px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <button
             onClick={() => navigate('home')}
@@ -121,9 +158,9 @@ export default function App() {
             )}
 
             <button
-              onClick={() => setDark(!dark)}
+              onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all duration-300 active:scale-90"
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -225,24 +262,26 @@ export default function App() {
       </div>
 
       {/* PAGES */}
-      {page === 'home' && (
-        <Home
-          dark={dark}
-          onStart={() => navigate('camera')}
-          onHistory={() => navigate('analytics')}
-        />
-      )}
-      {page === 'camera' && <Camera />}
-      {page === 'analytics' && <Dashboard />}
-      {page === 'about' && <About />}
-      {page === 'auth' && (
-        <Auth
-          onAuthSuccess={(u) => {
-            setUser(u);
-            navigate('camera');
-          }}
-        />
-      )}
+      <main key={page} className="animate-page-enter">
+        {page === 'home' && (
+          <Home
+            dark={dark}
+            onStart={() => navigate('camera')}
+            onHistory={() => navigate('analytics')}
+          />
+        )}
+        {page === 'camera' && <Camera />}
+        {page === 'analytics' && <Dashboard />}
+        {page === 'about' && <About />}
+        {page === 'auth' && (
+          <Auth
+            onAuthSuccess={(u) => {
+              setUser(u);
+              navigate('camera');
+            }}
+          />
+        )}
+      </main>
     </div>
   );
 }
