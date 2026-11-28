@@ -2,6 +2,8 @@ import { useRef, useState, useEffect } from 'react';
 import useOpenCV from './lib/useOpenCV';
 import { detectQuads } from './lib/detectRect';
 
+import { API_URL } from './config';
+
 const REFERENCE_GROUPS = [
   {
     label: 'Cards & Paper',
@@ -106,7 +108,7 @@ export default function Camera() {
   const classifyObject = async (base64Image) => {
     setAiResults(null);
     try {
-      const response = await fetch('http://localhost:5000/classify', {
+      const response = await fetch(`${API_URL}/classify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: base64Image }),
@@ -278,7 +280,7 @@ export default function Camera() {
       if (description) form.append('object_description', description);
 
       try {
-        const res = await fetch('http://localhost:5000/measure', { method: 'POST', body: form });
+        const res = await fetch(`${API_URL}/measure`, { method: 'POST', body: form });
         const data = await res.json();
         fileResults.push({ filename: file.name, ...data });
       } catch {
@@ -298,7 +300,7 @@ export default function Camera() {
 
     setFeedbackBusy(true);
     try {
-      const res = await fetch('/feedback', {
+      const res = await fetch(`${API_URL}/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -9,13 +9,16 @@ DB_NAME = os.getenv("MONGO_DB", "vernier")
 client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
 db = client[DB_NAME]
 measurements_col = db["measurements"]
+#Users collection for authentication (username/password)
+users_col = db["users"]
+users_col.create_index("username", unique=True)
 
-
-def log_measurement(result: dict, ref_w: float, ref_h: float, pipeline_version: str = "v1.2-homography"):
+def log_measurement(result: dict, ref_w: float, ref_h: float, pipeline_version: str = "v1.2-homography", user_id: str = None):
     """Save a measurement run to MongoDB and return its string ID."""
     doc = {
         "timestamp": datetime.now(timezone.utc),
         "pipeline_version": pipeline_version,
+        "user_id": user_id,
         "mode": result.get("mode", "reference"),
         "reference_cm": {"width": ref_w, "height": ref_h},
         "predicted_cm": {
@@ -62,10 +65,11 @@ def save_ground_truth(measurement_id: str, actual_w: float, actual_h: float):
     return accuracy
 
 
-def get_accuracy_stats():
+def get_accuracy_stats(user_id: str = None):
     """Return average accuracy grouped by pipeline_version so you can track upgrades."""
     pipeline = [
-        {"$match": {"accuracy_pct": {"$ne": None}}},
+        {"$match": {"accuracy_pct": {"$ne": None},
+                    "user_id": user_id,}},
         {"$group": {
             "_id": "$pipeline_version",
             "avg_accuracy_pct": {"$avg": "$accuracy_pct"},
@@ -75,22 +79,13 @@ def get_accuracy_stats():
     ]
     return list(measurements_col.aggregate(pipeline))
 
-def get_recent_measurements(limit: int = 30):
+def get_recent_measurements(limit: int = 30, user_id: str = None):
     """Return the most recent measurements for the History table."""
-    cursor = measurements_col.find(
-        {},
-        {
-            "timestamp": 1,
-            "pipeline_version": 1,
-            "predicted_cm": 1,
-            "ground_truth_cm": 1,
-            "accuracy_pct": 1,
-            "confidence": 1,
-            "perspective_corrected": 1,
-            "description": 1,
-            "error": 1,
-        },
-    ).sort("timestamp", -1).limit(limit)
+    cursor = (
+        measurements_col.find({"user_id": user_id})
+        .sort("timestamp", -1)
+        .limit(limit)
+    )
 
     records = []
     for doc in cursor:
@@ -99,3 +94,21 @@ def get_recent_measurements(limit: int = 30):
             doc["timestamp"] = doc["timestamp"].isoformat()
         records.append(doc)
     return records
+
+def create_user(username: str, password_hash: str):
+    doc = {
+        "username": username.strip().lower(),
+        "password_hash": password_hash,
+        "created_at": datetime.now(timezone.utc),
+    }
+    res = users_col.insert_one(doc)
+    return str(res.inserted_id)
+
+def find_user_by_username(username: str):
+    return users_col.find_one({"username": username.strip().lower()})
+
+def find_user_by_id(user_id: str):
+    try:
+        return users_col.find_one({"_id": ObjectId(user_id)}, {"password_hash": 0})
+    except Exception:
+        return None

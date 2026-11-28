@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { API_URL } from './config';
+
 export default function Dashboard() {
   const [stats, setStats] = useState([]);
   const [history, setHistory] = useState([]);
@@ -11,8 +13,8 @@ export default function Dashboard() {
     setError('');
     try {
       const [statsRes, histRes] = await Promise.all([
-        fetch('/stats'),
-        fetch('/history?limit=30'),
+        fetch(`${API_URL}/stats`, { headers }),
+        fetch(`${API_URL}/history?limit=25`, { headers }),
       ]);
       const statsData = await statsRes.json();
       const histData = await histRes.json();

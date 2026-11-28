@@ -1,7 +1,7 @@
 import { Camera, Ruler, Utensils, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 import logo from './assets/vernier-logo.png';
 
-export default function Home({ onStart }) {
+export default function Home({ onStart, onHistory }) {
   return (
     <div className="max-w-6xl mx-auto px-8 py-16">
 
@@ -27,7 +27,9 @@ export default function Home({ onStart }) {
             <button onClick={onStart} className="btn-primary inline-flex items-center gap-2">
               Start Measuring <ArrowRight className="w-4 h-4" />
             </button>
-            <button className="btn-secondary">View History</button>
+            <button onClick={onHistory} className="btn-secondary">
+              View History
+            </button>
           </div>
 
           <div className="flex items-center gap-6 mt-8 text-xs text-slate-500 dark:text-slate-400">

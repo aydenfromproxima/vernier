@@ -12,6 +12,9 @@ export default defineConfig({
       '/feedback': 'http://localhost:5000',
       '/stats': 'http://localhost:5000',
       '/history': 'http://localhost:5000',
+      '/signup': 'http://localhost:5000',
+      '/login': 'http://localhost:5000',
+      '/me': 'http://localhost:5000',
     },
   },
 })
