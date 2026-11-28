@@ -7,6 +7,7 @@ import Auth from './Auth';
 import logoLight from './assets/vernier-logo.png';
 import logoDark from './assets/vernier-logo-dark.png';
 import { API_URL } from './config';
+import About from './About';
 
 export default function App() {
   const [page, setPage] = useState('home');
@@ -68,6 +69,7 @@ const [user, setUser] = useState(null);
           {navBtn('home', 'Home')}
           {navBtn('camera', 'Measure')}
           {navBtn('analytics', 'Analytics')}
+          {navBtn('about', 'About')}
         </div>
 
         <div className="ml-auto flex items-center gap-3">
@@ -112,6 +114,7 @@ const [user, setUser] = useState(null);
       )}
       {page === 'camera' && <Camera />}
       {page === 'analytics' && <Dashboard />}
+      {page === 'about' && <About />}
       {page === 'auth' && (
         <Auth
           onAuthSuccess={(u) => {
