@@ -12,6 +12,9 @@ export default function Dashboard() {
     setLoading(true);
     setError('');
     try {
+      const token = localStorage.getItem('vernier-token');
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
       const [statsRes, histRes] = await Promise.all([
         fetch(`${API_URL}/stats`, { headers }),
         fetch(`${API_URL}/history?limit=25`, { headers }),
