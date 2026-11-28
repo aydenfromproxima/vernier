@@ -47,6 +47,7 @@ export default function Camera() {
   const [swapped, setSwapped] = useState(false);
   const [lastFiles, setLastFiles] = useState([]);
   const [unit, setUnit] = useState('cm');
+  const [manualDepth, setManualDepth] = useState('');
 
   const selectedRef = REFERENCE_OPTIONS.find((r) => r.name === refChoice);
   const isCustom = refChoice === 'Custom (enter below)';
@@ -181,6 +182,7 @@ export default function Camera() {
 
     setBusy(true);
     setResults([]);
+    setManualDepth('');
     setAiResults(null);
     setSwapped(isSwap);
     setLastFiles(files);
@@ -226,7 +228,7 @@ export default function Camera() {
   const annotated = bestResult?.annotated_image;
 
   return (
-    <div className="max-w-6xl mx-auto p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="max-w-6xl mx-auto p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
 
       {/* LEFT */}
       <div className="lg:col-span-2 space-y-4">
@@ -278,7 +280,7 @@ export default function Camera() {
               <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
             </div>
             <canvas ref={captureCanvasRef} className="hidden" />
-            <div className="p-4 flex justify-between">
+            <div className="p-4 flex justify-between flex-wrap gap-2">
               {!streaming ? (
                 <button onClick={startCamera} className="btn-primary">
                   Start Camera
@@ -319,7 +321,7 @@ export default function Camera() {
             </div>
             {uploadedFiles.length > 0 && (
               <>
-                <div className="grid grid-cols-4 gap-3 mt-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                   {uploadedFiles.map((f, i) => (
                     <div
                       key={i}
@@ -477,6 +479,33 @@ export default function Camera() {
                 <span className="text-slate-500">Surface Area</span>
                 <span>{formatArea(bestResult.width_cm, bestResult.height_cm)}</span>
               </div>
+              
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-slate-500">Thickness(optional)</label>
+                <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    placeholder="e.g. 1.5"
+                    value={manualDepth}
+                    onChange={(e) => setManualDepth(e.target.value)}
+                    className="w-20 px-2 py-1 text-right rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                  />
+                  <span className="text-slate-400">cm</span>
+              </div>
+
+              {parseFloat(manualDepth) > 0 && (
+                <div className="flex justify-between font-medium text-indigo-500 dark:text-indigo-400">
+                  <span>Approx. Volume</span>
+                  <span>
+                    {formatVolume(
+                      bestResult.width_cm,
+                      bestResult.height_cm,
+                      parseFloat(manualDepth)
+                    )}
+                  </span>
+                </div>
+              )}
               {bestResult.depth_cm > 0 && (
                 <div className="flex justify-between">
                   <span className="text-slate-500">Approx. Volume</span>

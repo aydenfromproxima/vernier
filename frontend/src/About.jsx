@@ -24,7 +24,6 @@ export default function About() {
 
   const techStack = [
     'FastSAM-s',
-    'Depth-Anything-V2',
     'YOLO11',
     'OpenCV (Homography)',
     'Python & Flask',
@@ -41,12 +40,12 @@ export default function About() {
           <Layers className="w-3.5 h-3.5" /> About Vernier
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Precision 2D & 3D Measurement from a Single Photo
+          Precision 2D Measurement from a Single Photo
         </h1>
         <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-3xl">
           Vernier is an AI-powered computer vision platform that turns any standard camera into a
           smart measuring tool. By combining class-agnostic segmentation, guarded perspective
-          correction (homography), and monocular 3D depth estimation, it calculates real-world
+          correction (homography), it calculates real-world
           dimensions using everyday reference objects.
         </p>
 
@@ -88,14 +87,14 @@ export default function About() {
               </div>
 
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                Engineered the computer vision and 3D depth estimation pipeline, backend APIs,
+                Engineered the computer vision and backend APIs,
                 authentication system, and cloud deployment infrastructure powering Vernier.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
               {[
-                'FastSAM & Depth AI',
+                'FastSAM-s',
                 'Homography & CV',
                 'Flask & MongoDB',
                 'System Architecture',

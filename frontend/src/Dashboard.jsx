@@ -106,7 +106,7 @@ export default function Dashboard() {
             Measurement History
           </h2>
           <p className="text-xs text-slate-500">
-            Your saved 2D & 3D measurements
+            Your saved measurements
           </p>
         </div>
 

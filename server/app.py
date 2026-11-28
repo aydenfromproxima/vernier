@@ -15,7 +15,7 @@ from ultralytics import YOLO, FastSAM
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from measurement.reference import ReferenceMeasurement
-from measurement.depth_3d import Depth3DEstimator
+# from measurement.depth_3d import Depth3DEstimator
 from db import (
     log_measurement,
     save_ground_truth,
@@ -38,7 +38,8 @@ fastsam_model = FastSAM("FastSAM-s.pt")
 yolo_model = YOLO("yolo11s-seg.pt")
 
 # 3. Depth Anything V2 for 3D depth estimation
-depth_estimator = Depth3DEstimator()
+# depth_estimator = Depth3DEstimator()
+depth_estimator = None
 
 PENDING_LABELS = []
 
