@@ -28,7 +28,7 @@ A full-stack computer vision web application for measuring real-world object dim
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React, Vite, Tailwind CSS, OpenCV.js, Lucide Icons |
-| **Backend** | Python, Flask, Flask-CORS, PyJWT, Werkzeug |
+| **Backend** | Python, Flask, Flask-CORS, PyJWT |
 | **Computer Vision & AI** | OpenCV, NumPy, FastSAM (`FastSAM-s.pt`), YOLO11 (`yolo11s-seg.pt`), Depth-Anything-V2 |
 | **Database** | MongoDB (`pymongo`) |
 
