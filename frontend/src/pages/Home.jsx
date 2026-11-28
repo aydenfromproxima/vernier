@@ -2,6 +2,8 @@ import { Camera, Ruler, Utensils, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import Card from '../components/ui/Card';
+import logoLight from './assets/vernier-logo.png';
+import logoDark from './assets/vernier-logo-dark.png';
 
 const features = [
   { icon: Ruler,     title: 'Object Measurement',        desc: 'Estimate real-world dimensions using your camera.' },
@@ -9,7 +11,7 @@ const features = [
   { icon: Utensils,  title: 'Food & Calorie Estimation', desc: 'Detect food portions and estimate approximate calories.' },
 ];
 
-export default function Home() {
+export default function Home({ dark, onStart, onHistory }) {
   return (
     <Layout>
       <section className="bg-white rounded-2xl border border-gray-200 p-10 mb-8">
@@ -17,8 +19,7 @@ export default function Home() {
           Measure Objects Using Your Camera
         </h1>
         <p className="text-gray-600 max-w-2xl mb-6">
-          An AI-powered platform to measure real-world objects, estimate weight from material,
-          and analyze food — all from your device camera.
+          An AI-powered computer vision platform to measure real-world 2D dimensions and 3D depth from a single photo using a reference object.
         </p>
         <div className="flex gap-3">
           <Link to="/measure" className="btn-primary inline-flex items-center gap-2">

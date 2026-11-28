@@ -173,10 +173,11 @@ def submit_feedback():
 
 @app.route("/stats", methods=["GET"])
 def accuracy_stats():
+    current = get_current_user()
+    if not current:
+        return jsonify({"error": "Unauthorized"}), 401
     try:
-        current = get_current_user()
-        user_id = current["user_id"] if current else None
-        stats = get_accuracy_stats(user_id=user_id)
+        stats = get_accuracy_stats(user_id=current["user_id"])
         return jsonify({"status": "ok", "stats": stats})
     except Exception as e:
         return jsonify({"error": f"Could not fetch stats: {str(e)}"}), 500
@@ -184,11 +185,12 @@ def accuracy_stats():
 
 @app.route("/history", methods=["GET"])
 def measurement_history():
+    current = get_current_user()
+    if not current:
+        return jsonify({"error": "Unauthorized"}), 401
     try:
-        current = get_current_user()
-        user_id = current["user_id"] if current else None
         limit = int(request.args.get("limit", 30))
-        records = get_recent_measurements(limit=min(limit, 100), user_id=user_id)
+        records = get_recent_measurements(limit=min(limit, 100), user_id=current["user_id"])
         return jsonify({"status": "ok", "history": records})
     except Exception as e:
         return jsonify({"error": f"Could not fetch history: {str(e)}"}), 500

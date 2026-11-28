@@ -2,15 +2,15 @@ import cv2
 import base64
 import numpy as np
 
-
 class ReferenceMeasurement:
     def __init__(self, reference_width_cm: float = 8.56, reference_height_cm: float = 5.398):
         self.reference_width_cm = float(reference_width_cm)
         self.reference_height_cm = float(reference_height_cm)
         self.reference_longer_cm = max(self.reference_width_cm, self.reference_height_cm)
         self.reference_shorter_cm = min(self.reference_width_cm, self.reference_height_cm)
+        if self.reference_shorter_cm <= 0:
+            raise ValueError("Reference dimensions must be positive numbers.")
         self.reference_ratio = self.reference_longer_cm / self.reference_shorter_cm
-        self.is_circular_ref = abs(self.reference_ratio - 1.0) < 0.05
         self.pixels_per_metric = None
 
     def _resize_if_needed(self, image: np.ndarray, max_dim: int = 1280) -> np.ndarray:
@@ -120,7 +120,7 @@ class ReferenceMeasurement:
         if rw < 20 or rh < 20:
             return None, None, None
 
-        quad = None if self.is_circular_ref else self._extract_quad(contour)
+        quad = self._extract_quad(contour)
         ratio = max(rw, rh) / min(rw, rh)
         ratio_diff = abs(ratio - self.reference_ratio)
 
@@ -133,7 +133,7 @@ class ReferenceMeasurement:
             return None, None, None
 
         rectangularity = area / (rw * rh)
-        min_fill = 0.65 if (self.is_circular_ref or quad is not None) else 0.72
+        min_fill = 0.65 if (quad is not None) else 0.72
         if rectangularity < min_fill:
             return None, None, None
 
@@ -255,7 +255,7 @@ class ReferenceMeasurement:
         if swap_ref:
             ref_contour, target_contour = target_contour, ref_contour
             ref_rect = cv2.minAreaRect(ref_contour)
-            ref_quad = None if self.is_circular_ref else self._extract_quad(ref_contour)
+            ref_quad = self._extract_quad(ref_contour)
 
         (_, _), (ref_rw, ref_rh), _ = ref_rect
         ppm_long = max(ref_rw, ref_rh) / self.reference_longer_cm
@@ -266,7 +266,7 @@ class ReferenceMeasurement:
         ordered_ref_quad = None
 
         # Guarded Homography: only apply when the reference card is genuinely tilted
-        if ref_quad is not None and not self.is_circular_ref:
+        if ref_quad is not None and self._is_perspective_tilted(ref_quad):
             ordered_ref_quad = self._order_quad_points(ref_quad)
             if self._is_perspective_tilted(ordered_ref_quad):
                 try:
@@ -293,6 +293,21 @@ class ReferenceMeasurement:
         base_conf = (0.65 * ref_score) + (0.35 * (0.95 if perspective_corrected else scale_consistency))
         confidence = round(max(0.1, min(0.99, base_conf)), 2)
 
+        # Estimate 3D depth if Depth3Destimator is provided
+        depth_cm = None
+        if depth_estimator is not None:
+            try:
+                depth_res = depth_estimator.estimate(
+                    image_bgr=image,
+                    ref_contour=ref_contour,
+                    target_contour=target_contour,
+                    pixels_per_metric=self.pixels_per_metric,
+                    is_tilted=perspective_corrected,
+                )
+                depth_cm = depth_res.get("depth_cm")
+            except Exception as e:
+                print(f"[Depth3D Warning] Depth estimation failed: {e}")
+        
         # Draw clean overlays on the original image
         if perspective_corrected and ordered_ref_quad is not None:
             cv2.polylines(image, [np.intp(ordered_ref_quad)], True, (0, 255, 0), 3)
@@ -327,6 +342,7 @@ class ReferenceMeasurement:
         return {
             "width_cm": round(object_width_cm, 2),
             "height_cm": round(object_height_cm, 2),
+            "depth_cm": depth_cm,
             "confidence": confidence,
             "mode": "reference",
             "perspective_corrected": perspective_corrected,

@@ -1,8 +1,11 @@
-opencv-python
-numpy
-tensorflow
-pillow
-pandas
 flask
 flask-cors
+gunicorn
+python-dotenv
+pymongo
+PyJWT
+numpy
+pillow
+opencv-python-headless
 ultralytics
+transformers

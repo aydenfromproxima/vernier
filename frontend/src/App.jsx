@@ -4,7 +4,8 @@ import Home from './Home';
 import Camera from './Camera';
 import Dashboard from './Dashboard';
 import Auth from './Auth';
-import logo from './assets/vernier-logo.png';
+import logoLight from './assets/vernier-logo.png';
+import logoDark from './assets/vernier-logo-dark.png';
 import { API_URL } from './config';
 
 export default function App() {
@@ -57,7 +58,10 @@ const [user, setUser] = useState(null);
     <div className="min-h-screen">
       <nav className="bg-white/80 dark:bg-slate-950/70 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center gap-8 sticky top-0 z-20">
         <div className="flex items-center gap-2.5">
-          <img src={logo} alt="Vernier" className="w-8 h-8 object-contain" />
+          <img 
+            src={dark ? logoDark : logoLight}
+            alt="Vernier"
+            className="w-8 h-8 object-contain" />
           <span className="font-bold tracking-tight">Vernier</span>
         </div>
         <div className="flex gap-6">
@@ -101,6 +105,7 @@ const [user, setUser] = useState(null);
 
       {page === 'home' && (
         <Home
+          dark={dark}
           onStart={() => setPage('camera')}
           onHistory={() => setPage('analytics')}
         />

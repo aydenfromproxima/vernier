@@ -62,7 +62,7 @@ export default function Auth({ onAuthSuccess }) {
             minLength={3}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="e.g. tej_arya"
+            placeholder="e.g. suhani_2007"
             className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800"
           />
         </div>

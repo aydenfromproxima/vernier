@@ -1,7 +1,29 @@
-import { Camera, Ruler, Utensils, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
-import logo from './assets/vernier-logo.png';
+import { Camera, Ruler, Utensils, ArrowRight, ShieldCheck, Layers } from 'lucide-react';
+import logoLight from './assets/vernier-logo.png';
+import logoDark from './assets/vernier-logo-dark.png';
 
-export default function Home({ onStart, onHistory }) {
+export default function Home({ dark, onStart, onHistory }) {
+  const features = [
+    {
+      icon: Ruler,
+      title: 'Object Measurement',
+      desc: 'Detect an object from a photo using a reference card or note and estimate its real-world width, height, and 3D depth.',
+      upcoming: false,
+    },
+    {
+      icon: Camera,
+      title: 'Material-Based Weight',
+      desc: 'Combine detected dimensions with material type to estimate object weight.',
+      upcoming: true,
+    },
+    {
+      icon: Utensils,
+      title: 'Food & Calorie Estimation',
+      desc: 'Identify food items and estimate portion size, weight, and approximate calories.',
+      upcoming: true,
+    },
+  ];
+
   return (
     <div className="max-w-6xl mx-auto px-8 py-16">
 
@@ -19,8 +41,8 @@ export default function Home({ onStart, onHistory }) {
           </h1>
 
           <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 max-w-md leading-relaxed">
-            An AI-powered computer vision platform to measure real-world objects,
-            estimate weight from material, and analyze food — all from your device camera.
+            An AI-powered computer vision platform to measure real-world 2D dimensions
+            and 3D depth from a single photo using a reference object.
           </p>
 
           <div className="flex gap-3">
@@ -33,8 +55,12 @@ export default function Home({ onStart, onHistory }) {
           </div>
 
           <div className="flex items-center gap-6 mt-8 text-xs text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-brand-500" /> 95%+ accuracy</span>
-            <span className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-brand-500" /> Real-time detection</span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-brand-500" /> Reference-calibrated
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-brand-500" /> FastSAM + 3D Depth AI
+            </span>
           </div>
         </div>
 
@@ -54,10 +80,10 @@ export default function Home({ onStart, onHistory }) {
             </div>
             <div className="flex items-center justify-between px-2 pt-3">
               <div className="flex items-center gap-2">
-                <img src={logo} alt="" className="w-5 h-5" />
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Live detection</span>
+                <img src={dark ? logoDark : logoLight} alt="Vernier" className="w-5 h-5 rounded object-contain" />
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Reference-calibrated scan</span>
               </div>
-              <span className="text-[10px] bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full font-medium">● LIVE</span>
+              <span className="text-[10px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full font-medium">2D + 3D</span>
             </div>
           </div>
         </div>
@@ -66,18 +92,26 @@ export default function Home({ onStart, onHistory }) {
       {/* FEATURES */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold mb-2">What Vernier can do</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Three core capabilities, one unified platform.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">Core measurement live now, with more capabilities on the roadmap.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { icon: Ruler,    title: 'Object Measurement',        desc: 'Detect an object via camera and estimate real-world dimensions with 95%+ accuracy.' },
-          { icon: Camera,   title: 'Material-Based Weight',     desc: 'Combine detected dimensions with material type to estimate object weight.' },
-          { icon: Utensils, title: 'Food & Calorie Estimation', desc: 'Identify food items and estimate portion size, weight, and approximate calories.' },
-        ].map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="card p-6 hover:border-brand-200 dark:hover:border-brand-700 transition-all">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center mb-4 shadow-sm">
-              <Icon className="w-5 h-5 text-white" />
+        {features.map(({ icon: Icon, title, desc, upcoming }) => (
+          <div
+            key={title}
+            className={`card p-6 hover:border-brand-200 dark:hover:border-brand-700 transition-all ${
+              upcoming ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center shadow-sm">
+                <Icon className="w-5 h-5 text-white" />
+              </div>
+              {upcoming && (
+                <span className="px-2.5 py-0.5 text-[10px] font-medium rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+                  Coming Soon
+                </span>
+              )}
             </div>
             <h3 className="font-semibold mb-1.5">{title}</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{desc}</p>
