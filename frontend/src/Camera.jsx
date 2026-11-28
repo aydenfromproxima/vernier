@@ -19,11 +19,11 @@ const SAMPLE_PHOTOS = [
     refDims: { w: 8.56, h: 5.398 },
   },
   {
-    label: 'Sample 2 (₹100 Note)',
+    label: 'Sample 2 (₹500 Note)',
     url: '/samples/sample-note.jpg',
     filename: 'sample-note.jpg',
-    refName: '₹100 Note',
-    refDims: { w: 14.2, h: 6.6 },
+    refName: '₹500 Note',
+    refDims: { w: 15.0, h: 6.6 },
   },
 ];
 
