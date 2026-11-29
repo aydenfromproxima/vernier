@@ -4,6 +4,10 @@ __pycache__/
 venv/
 env/
 .env
+.venv/
+
+.env.*
+*.log
 
 # Model files (large, regenerable)
 ml/saved_models/*.h5
