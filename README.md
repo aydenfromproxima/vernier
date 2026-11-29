@@ -1,25 +1,25 @@
 # Vernier — AI Smart Measurement System
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-Backend-000000?style=flat&logo=flask&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?style=flat&logo=react&logoColor=black)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat&logo=opencv&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?style=flat&logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)
 
-A full-stack computer vision web application for measuring real-world object dimensions (width, height, and 3D depth) from photos or live camera feeds using a reference object.
+A full-stack, mobile-responsive computer vision web application that measures real-world object dimensions from a single photo or live camera feed using everyday reference objects.
 
 ---
 
 ## Key Features
 
-- **Mode 1 — Reference Object Measurement (Stable):** Uses a known reference object (Credit Card, Indian Currency Notes, A4 Paper, Rulers, or Custom dimensions) with **FastSAM-s** segmentation and **Guarded Homography** perspective warping for high-accuracy 2D measurements.
-- **3D Depth Estimation:** Integrates **Depth-Anything-V2** and cuboid edge detection to estimate object thickness/depth alongside 2D dimensions.
-- **Mode 2 — No-Reference Mode (Beta):** Experimental reference-free measurement pipeline (under development).
+- **Precision 2D Measurement:** Uses a known reference object (Credit/Debit Card, ₹100 / ₹500 Notes, A4 Paper, 15 cm Ruler, or Custom dimensions) with **FastSAM-s** segmentation and **Guarded Homography** perspective correction for accurate real-world dimensions—even on tilted photos.
 - **Object Classification:** Automatically identifies measured objects using **YOLO11-seg**.
-- **Live Camera & Multi-Photo Upload:** Supports real-time quad detection overlays via browser webcam (`OpenCV.js`) as well as single or batch image uploads.
-- **Swap Ref & Target:** One-click swap if the reference and target objects are ever reversed.
-- **Analytics Dashboard & CSV Export:** Log actual ruler measurements to calculate real-world accuracy, track performance across CV pipeline versions, and export measurement history to `.csv`.
-- **User Authentication:** Secure JWT-based Signup/Login with hashed passwords (`werkzeug.security`) and per-user isolated measurement history.
+- **Unit Switcher & Volume Calculator:** Convert measurements on the fly between `cm`, `mm`, and `in`, view computed **Surface Area**, and enter an optional thickness to calculate **Approx. Volume**.
+- **One-Click Quick Demo:** Built-in sample photos (`Credit Card` and `₹500 Note` references) for instant testing without needing a live camera setup.
+- **Live Camera, Batch Upload & Swap:** Capture directly from a desktop or phone camera, upload multiple photos at once, download annotated scans, or swap Reference and Target objects in one click.
+- **Private Measurement History & CSV Export:** Secure JWT-based Signup/Login (`werkzeug.security` password hashing) with per-user isolated history in local system time and one-click `.csv` export.
+- **Mobile-First UI & Smooth Transitions:** Responsive slide-in mobile navigation drawer, smooth page transitions, and circular light/dark theme toggle powered by the View Transitions API.
 
 ---
 
@@ -27,10 +27,11 @@ A full-stack computer vision web application for measuring real-world object dim
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React, Vite, Tailwind CSS, OpenCV.js, Lucide Icons |
-| **Backend** | Python, Flask, Flask-CORS, PyJWT |
-| **Computer Vision & AI** | OpenCV, NumPy, FastSAM (`FastSAM-s.pt`), YOLO11 (`yolo11s-seg.pt`), Depth-Anything-V2 |
+| **Frontend** | React, Vite, Tailwind CSS, Lucide Icons |
+| **Backend** | Python, Flask, Flask-CORS, Gunicorn, PyJWT |
+| **Computer Vision & AI** | OpenCV (`opencv-python-headless`), NumPy, FastSAM (`FastSAM-s.pt`), YOLO11 (`yolo11s-seg.pt`) |
 | **Database** | MongoDB (`pymongo`) |
+| **Deployment** | Docker (Hugging Face Spaces) & Vercel |
 
 ---
 
@@ -42,7 +43,7 @@ A full-stack computer vision web application for measuring real-world object dim
 
 ---
 
-## Installation & Setup
+## Local Installation & Setup
 
 ### 1. Clone the repository
 
@@ -80,7 +81,7 @@ Start the Flask server:
 python server/app.py
 ```
 
-> **Note:** On the first run, `FastSAM-s.pt`, `yolo11s-seg.pt`, and `Depth-Anything-V2` weights will download automatically.
+> **Note:** On the first run, `FastSAM-s.pt` and `yolo11s-seg.pt` weights will download automatically.
 
 ### 3. Frontend Setup (React + Vite)
 
@@ -96,57 +97,87 @@ The app will be available at `http://localhost:5173` (proxied to Flask at `http:
 
 ---
 
+## Deployment
+
+### Backend (Hugging Face Spaces — Docker)
+
+1. Create a new **Docker** Space (CPU basic, 16 GB RAM).
+2. Push `Dockerfile`, `.dockerignore`, `requirements.txt`, and the `server/` directory.
+3. Add `MONGO_URI` and `JWT_SECRET` under **Settings → Variables and secrets**.
+
+### Frontend (Vercel)
+
+1. Import the repository on Vercel and set the **Root Directory** to `frontend`.
+2. Add the environment variable:
+
+```env
+VITE_API_URL=https://<your-hf-username>-vernier-api.hf.space
+```
+
+3. Deploy.
+
+---
+
 ## Environment Variables
 
 | Variable | Description | Required | Default |
 | :--- | :--- | :---: | :--- |
 | `MONGO_URI` | MongoDB connection string | Yes | — |
 | `JWT_SECRET` | Secret key for signing HS256 JWT tokens | Yes | `vernier-dev-secret` |
-| `PORT` | Port for the Flask backend | No | `5000` |
+| `VITE_API_URL` | Deployed Flask backend URL (Frontend) | Production | `""` (local proxy) |
 
 ---
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/measure` | Measure object dimensions (`image`, `mode`, `reference_width_cm`, `reference_height_cm`, `swap_ref`) |
-| `POST` | `/classify` | Run YOLO11 object classification on a base64 image |
-| `POST` | `/feedback` | Log ground-truth ruler dimensions and compute accuracy % |
-| `GET` | `/history` | Fetch recent measurements for the authenticated user |
-| `GET` | `/stats` | Fetch aggregated accuracy stats by pipeline version |
-| `POST` | `/signup` | Register a new user and return a JWT token |
-| `POST` | `/login` | Authenticate user and return a JWT token |
-| `GET` | `/me` | Verify JWT token and return current user profile |
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/measure` | Optional | Measure object dimensions (`image`, `mode`, `reference_width_cm`, `reference_height_cm`, `swap_ref`) |
+| `POST` | `/classify` | No | Run YOLO11 object classification on a base64 image |
+| `GET` | `/history` | Required | Fetch recent measurements for the authenticated user |
+| `POST` | `/signup` | No | Register a new user and return a JWT token |
+| `POST` | `/login` | No | Authenticate user and return a JWT token |
+| `GET` | `/me` | Required | Verify JWT token and return current user profile |
 
 ---
 
 ## Project Structure
 
-```
+```text
 vernier/
 ├── frontend/
+│   ├── public/
+│   │   ├── samples/            # Quick Demo sample photos
+│   │   └── favicon.png         # Browser tab icon
 │   ├── src/
-│   │   ├── assets/             # Logos and static assets
-│   │   ├── lib/                # OpenCV.js hook & live quad detector
-│   │   ├── App.jsx             # Navigation, theme toggle & auth state
+│   │   ├── assets/             # Light & dark logos
+│   │   ├── About.jsx           # Team & contact page
+│   │   ├── App.jsx             # Responsive navbar, side drawer & theme transitions
 │   │   ├── Auth.jsx            # Login & Signup UI
-│   │   ├── Camera.jsx          # Live camera, upload, results & swap UI
-│   │   ├── Dashboard.jsx       # Analytics, history table & CSV export
-│   │   └── Home.jsx            # Landing page
+│   │   ├── Camera.jsx          # Camera, upload, Quick Demo, unit switcher & results
+│   │   ├── config.js           # API_URL configuration
+│   │   ├── Dashboard.jsx       # Private measurement history & CSV export
+│   │   ├── Home.jsx            # Landing page
+│   │   └── index.css           # Tailwind & custom transition keyframes
 │   ├── vite.config.js          # Dev server & Flask API proxy
 │   └── package.json
 ├── server/
 │   ├── measurement/
-│   │   ├── reference.py        # FastSAM segmentation + Guarded Homography
-│   │   ├── depth_3d.py         # Depth-Anything-V2 + cuboid edge estimation
-│   │   └── imu.py              # Mode 2 (Beta): IMU + visual odometry
+│   │   └── reference.py        # FastSAM segmentation + Guarded Homography
 │   ├── app.py                  # Flask API routes & JWT auth
 │   └── db.py                   # MongoDB queries & user management
+├── Dockerfile                  # Production container (Gunicorn on port 7860)
+├── .dockerignore
 ├── requirements.txt
-├── .env
 └── README.md
 ```
+
+---
+
+## Team
+
+- **Tej Pratap Arya** — AI Pipeline & Full-Stack Architecture
+- **Arkshi Sharma** — Product Vision, Research & Experience
 
 ---
 
